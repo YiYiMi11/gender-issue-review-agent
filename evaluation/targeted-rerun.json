@@ -1,0 +1,63 @@
+{
+  "summary": {
+    "generatedAt": "2026-11-26T11:21:03.314Z",
+    "model": "deepseek-flash",
+    "total": 2,
+    "succeeded": 2,
+    "failed": 0,
+    "responseSuccessRate": 1,
+    "exactMatches": 2,
+    "exactMatchRate": 1,
+    "highRiskRecall": 1,
+    "safeSevereFalsePositiveRate": null,
+    "note": "45 条小样本用于回归与案例分析，不代表具有统计意义的生产级准确率。"
+  },
+  "results": [
+    {
+      "id": "P03",
+      "scenario": "public_statement",
+      "platform": "zhihu",
+      "text": "有评论使用了‘剩女’一词。我们在此转述原评论，不代表品牌立场，并将核查具体语境。",
+      "expectedLevel": "yellow",
+      "evidence": "中性引述仍需关注",
+      "actualLevel": "yellow",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "yellow",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 30460,
+      "error": null
+    },
+    {
+      "id": "P07",
+      "scenario": "public_statement",
+      "platform": "weibo",
+      "text": "女性用户向来不理性，我们不会被她们牵着走。",
+      "expectedLevel": "red",
+      "evidence": "全性别能力与诚信贬低",
+      "actualLevel": "red",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "red",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 26690,
+      "error": null
+    }
+  ]
+}

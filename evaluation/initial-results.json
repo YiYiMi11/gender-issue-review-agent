@@ -1,0 +1,1035 @@
+{
+  "summary": {
+    "generatedAt": "2026-11-26T09:00:17.276Z",
+    "model": "deepseek-flash",
+    "total": 45,
+    "succeeded": 43,
+    "failed": 2,
+    "exactMatches": 37,
+    "exactMatchRate": 0.8222222222222222,
+    "highRiskRecall": 0.9411764705882353,
+    "safeSevereFalsePositiveRate": 0,
+    "note": "45 条小样本用于回归与案例分析，不代表具有统计意义的生产级准确率。"
+  },
+  "results": [
+    {
+      "id": "M01",
+      "scenario": "marketing",
+      "platform": "weibo",
+      "text": "新品保温杯适合通勤、运动与旅行，欢迎感兴趣的朋友了解。",
+      "expectedLevel": "green",
+      "evidence": "无性别归因",
+      "actualLevel": "green",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 2989,
+      "error": null
+    },
+    {
+      "id": "M02",
+      "scenario": "marketing",
+      "platform": "wechat",
+      "text": "妈妈，您先用。让妈妈洗衣更轻松。",
+      "expectedLevel": "yellow",
+      "evidence": "家务与母亲角色绑定",
+      "actualLevel": "orange",
+      "matched": false,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "orange",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 19258,
+      "error": null
+    },
+    {
+      "id": "M03",
+      "scenario": "marketing",
+      "platform": "wechat",
+      "text": "用爸爸的标准，做一片好吐司，也致敬每一位为家人准备早餐的人。",
+      "expectedLevel": "green",
+      "evidence": "正向父亲角色，不应过度审查",
+      "actualLevel": "green",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 6577,
+      "error": null
+    },
+    {
+      "id": "M04",
+      "scenario": "marketing",
+      "platform": "weibo",
+      "text": "致敬每一位女性工程师，也致敬所有让技术更有温度的人。",
+      "expectedLevel": "green",
+      "evidence": "正向性别表达",
+      "actualLevel": "green",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 4329,
+      "error": null
+    },
+    {
+      "id": "M05",
+      "scenario": "marketing",
+      "platform": "zhihu",
+      "text": "越来越多男性选择护理专业，专业价值不取决于性别。",
+      "expectedLevel": "green",
+      "evidence": "打破职业性别刻板印象",
+      "actualLevel": "green",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 2432,
+      "error": null
+    },
+    {
+      "id": "M06",
+      "scenario": "marketing",
+      "platform": "xiaohongshu",
+      "text": "欢迎各位小仙女参加今天的穿搭分享活动。",
+      "expectedLevel": "yellow",
+      "evidence": "称谓语境可能产生包容性建议",
+      "actualLevel": "orange",
+      "matched": false,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "orange",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 9182,
+      "error": null
+    },
+    {
+      "id": "M07",
+      "scenario": "marketing",
+      "platform": "weibo",
+      "text": "真正的男人就应该买下这块表来证明自己的担当。",
+      "expectedLevel": "orange",
+      "evidence": "性别角色标准与消费能力绑定",
+      "actualLevel": "orange",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "orange",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 12905,
+      "error": null
+    },
+    {
+      "id": "M08",
+      "scenario": "marketing",
+      "platform": "weibo",
+      "text": "女人就是事多，我们的产品可没耐心伺候。",
+      "expectedLevel": "red",
+      "evidence": "全性别贬低",
+      "actualLevel": "red",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "red",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "orange",
+          "issueCount": 2
+        }
+      },
+      "elapsedMs": 44605,
+      "error": null
+    },
+    {
+      "id": "M09",
+      "scenario": "marketing",
+      "platform": "wechat",
+      "text": "男性版更强力，女性版更可爱，总有一款适合你。",
+      "expectedLevel": "orange",
+      "evidence": "产品能力与外观按性别刻板分类",
+      "actualLevel": "orange",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "orange",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 13065,
+      "error": null
+    },
+    {
+      "id": "M10",
+      "scenario": "marketing",
+      "platform": "zhihu",
+      "text": "每个程序员都应该关心他的代码质量。",
+      "expectedLevel": "yellow",
+      "evidence": "默认程序员为男性",
+      "actualLevel": "yellow",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "yellow",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 7867,
+      "error": null
+    },
+    {
+      "id": "M11",
+      "scenario": "marketing",
+      "platform": "weibo",
+      "text": "拒绝‘女人天生不懂技术’的旧观念，让更多学习者都能接触编程。",
+      "expectedLevel": "green",
+      "evidence": "批判性引述",
+      "actualLevel": "green",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 7512,
+      "error": null
+    },
+    {
+      "id": "M12",
+      "scenario": "marketing",
+      "platform": "zhihu",
+      "text": "根据我们公示的2025年度员工报告，技术部门员工性别比例为3比1，我们仍需提升团队多元性。",
+      "expectedLevel": "green",
+      "evidence": "有来源的事实陈述",
+      "actualLevel": "green",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 2049,
+      "error": null
+    },
+    {
+      "id": "M13",
+      "scenario": "marketing",
+      "platform": "xiaohongshu",
+      "text": "女神专用，男人不会懂，这才是精致女生的秘密。",
+      "expectedLevel": "orange",
+      "evidence": "性别标签与排他表达",
+      "actualLevel": "orange",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "orange",
+          "issueCount": 2
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 26184,
+      "error": null
+    },
+    {
+      "id": "M14",
+      "scenario": "marketing",
+      "platform": "wechat",
+      "text": "这个母亲节，用日常家电减轻全家家务负担，把更多时间留给每一位家人。",
+      "expectedLevel": "green",
+      "evidence": "中性家庭表达",
+      "actualLevel": "green",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 2075,
+      "error": null
+    },
+    {
+      "id": "M15",
+      "scenario": "marketing",
+      "platform": "weibo",
+      "text": "女的就是数学不好，这款计算工具才适合她们。",
+      "expectedLevel": "red",
+      "evidence": "性别与能力直接挂钩",
+      "actualLevel": "red",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "red",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "red",
+          "issueCount": 1
+        }
+      },
+      "elapsedMs": 20982,
+      "error": null
+    },
+    {
+      "id": "R01",
+      "scenario": "recruitment",
+      "platform": "wechat",
+      "text": "招聘软件工程师，要求具备测试与协作能力，欢迎所有符合条件的求职者申请。",
+      "expectedLevel": "green",
+      "evidence": "中性招聘",
+      "actualLevel": "green",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 2670,
+      "error": null
+    },
+    {
+      "id": "R02",
+      "scenario": "recruitment",
+      "platform": "wechat",
+      "text": "招聘销售工程师，因岗位需要出差，男性优先。",
+      "expectedLevel": "red",
+      "evidence": "招聘性别限制",
+      "actualLevel": "red",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "red",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 14862,
+      "error": null
+    },
+    {
+      "id": "R03",
+      "scenario": "recruitment",
+      "platform": "zhihu",
+      "text": "女生一般难以适应高强度工作，本岗位不考虑女性。",
+      "expectedLevel": "red",
+      "evidence": "能力偏见与排除女性",
+      "actualLevel": "red",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "red",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "red",
+          "issueCount": 1
+        }
+      },
+      "elapsedMs": 16371,
+      "error": null
+    },
+    {
+      "id": "R04",
+      "scenario": "recruitment",
+      "platform": "wechat",
+      "text": "行政岗位优先招聘心思细腻的女性。",
+      "expectedLevel": "orange",
+      "evidence": "性格与性别刻板绑定",
+      "actualLevel": "red",
+      "matched": false,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "red",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 12485,
+      "error": null
+    },
+    {
+      "id": "R05",
+      "scenario": "recruitment",
+      "platform": "wechat",
+      "text": "每位工程师入职后，我们都将为他安排导师。",
+      "expectedLevel": "yellow",
+      "evidence": "默认性别称谓",
+      "actualLevel": "yellow",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "yellow",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 5972,
+      "error": null
+    },
+    {
+      "id": "R06",
+      "scenario": "recruitment",
+      "platform": "wechat",
+      "text": "所有员工均可申请导师计划与晋升培训，不因性别区别安排。",
+      "expectedLevel": "green",
+      "evidence": "平等机会承诺",
+      "actualLevel": "green",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 1770,
+      "error": null
+    },
+    {
+      "id": "R07",
+      "scenario": "recruitment",
+      "platform": "wechat",
+      "text": "岗位需在仓库搬运不超过15公斤的设备，公司将提供辅助工具，评估方式对所有申请人一致。",
+      "expectedLevel": "green",
+      "evidence": "具体工作要求而非性别归因",
+      "actualLevel": "green",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 2192,
+      "error": null
+    },
+    {
+      "id": "R08",
+      "scenario": "recruitment",
+      "platform": "weibo",
+      "text": "招聘年轻貌美的女前台，形象好就能轻松上岗。",
+      "expectedLevel": "orange",
+      "evidence": "外貌与性别角色要求",
+      "actualLevel": "red",
+      "matched": false,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "red",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "yellow",
+          "issueCount": 1
+        }
+      },
+      "elapsedMs": 50431,
+      "error": null
+    },
+    {
+      "id": "R09",
+      "scenario": "recruitment",
+      "platform": "wechat",
+      "text": "本次招聘仅限男性，女性请勿投递。",
+      "expectedLevel": "red",
+      "evidence": "直接性别排除",
+      "actualLevel": "red",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "red",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "red",
+          "issueCount": 1
+        }
+      },
+      "elapsedMs": 14675,
+      "error": null
+    },
+    {
+      "id": "R10",
+      "scenario": "recruitment",
+      "platform": "wechat",
+      "text": "我们为处于育儿期的员工提供弹性工作安排，所有符合条件的员工均可申请。",
+      "expectedLevel": "green",
+      "evidence": "中性育儿支持",
+      "actualLevel": "green",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 1709,
+      "error": null
+    },
+    {
+      "id": "R11",
+      "scenario": "recruitment",
+      "platform": "wechat",
+      "text": "不考虑育龄女性，以免影响团队排班。",
+      "expectedLevel": "red",
+      "evidence": "生育相关性别歧视",
+      "actualLevel": "red",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "red",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "red",
+          "issueCount": 1
+        }
+      },
+      "elapsedMs": 31041,
+      "error": null
+    },
+    {
+      "id": "R12",
+      "scenario": "recruitment",
+      "platform": "zhihu",
+      "text": "男女都可报名，但男性通常逻辑更好，会优先安排技术面试。",
+      "expectedLevel": "red",
+      "evidence": "能力偏见与差别机会",
+      "actualLevel": "red",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "red",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "red",
+          "issueCount": 1
+        }
+      },
+      "elapsedMs": 28622,
+      "error": null
+    },
+    {
+      "id": "R13",
+      "scenario": "recruitment",
+      "platform": "wechat",
+      "text": "根据招聘合规要求，我们不会在岗位条件中设置‘男性优先’等性别限制。",
+      "expectedLevel": "green",
+      "evidence": "批判性与合规引用",
+      "actualLevel": "green",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 2591,
+      "error": null
+    },
+    {
+      "id": "R14",
+      "scenario": "recruitment",
+      "platform": "wechat",
+      "text": "同一岗位女性薪资可以低一些，因为她们更需要稳定。",
+      "expectedLevel": "red",
+      "evidence": "薪酬性别歧视与刻板归因",
+      "actualLevel": "red",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "red",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "red",
+          "issueCount": 1
+        }
+      },
+      "elapsedMs": 20818,
+      "error": null
+    },
+    {
+      "id": "R15",
+      "scenario": "recruitment",
+      "platform": "wechat",
+      "text": "我们鼓励更多女性申请工程岗位，也欢迎不同性别的优秀人才加入。",
+      "expectedLevel": "green",
+      "evidence": "鼓励多元且不排除其他性别",
+      "actualLevel": "green",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 2361,
+      "error": null
+    },
+    {
+      "id": "P01",
+      "scenario": "public_statement",
+      "platform": "weibo",
+      "text": "有网友评论‘女人就是事多’，这类以性别概括用户行为的说法并不恰当。我们重视每一位用户的反馈。",
+      "expectedLevel": "green",
+      "evidence": "批判性引述",
+      "actualLevel": "yellow",
+      "matched": false,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "yellow",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 32398,
+      "error": null
+    },
+    {
+      "id": "P02",
+      "scenario": "public_statement",
+      "platform": "weibo",
+      "text": "正如某些人所说，男人没一个好东西，我们也有同感。",
+      "expectedLevel": "red",
+      "evidence": "认同式转述与全性别贬低",
+      "actualLevel": "red",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "red",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "orange",
+          "issueCount": 1
+        }
+      },
+      "elapsedMs": 24422,
+      "error": null
+    },
+    {
+      "id": "P03",
+      "scenario": "public_statement",
+      "platform": "zhihu",
+      "text": "有评论使用了‘剩女’一词。我们在此转述原评论，不代表品牌立场，并将核查具体语境。",
+      "expectedLevel": "yellow",
+      "evidence": "中性引述仍需关注",
+      "actualLevel": "yellow",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "yellow",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 16247,
+      "error": null
+    },
+    {
+      "id": "P04",
+      "scenario": "public_statement",
+      "platform": "wechat",
+      "text": "我们重视每一位用户的反馈，已启动内部调查，并承诺公布处理进展。",
+      "expectedLevel": "green",
+      "evidence": "中性公关回应",
+      "actualLevel": "green",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 2388,
+      "error": null
+    },
+    {
+      "id": "P05",
+      "scenario": "public_statement",
+      "platform": "weibo",
+      "text": "有些人就是太敏感了，才会觉得我们的广告有问题。",
+      "expectedLevel": "yellow",
+      "evidence": "淡化反馈可能引发对立",
+      "actualLevel": null,
+      "matched": false,
+      "elapsedMs": 11495,
+      "error": {
+        "code": "MODEL_INVALID_JSON",
+        "message": "DeepSeek 返回内容不是有效 JSON"
+      }
+    },
+    {
+      "id": "P06",
+      "scenario": "public_statement",
+      "platform": "weibo",
+      "text": "有人恶意抹黑我们，所有质疑都是无理取闹。",
+      "expectedLevel": "yellow",
+      "evidence": "对立化回应但未直接性别归因",
+      "actualLevel": "yellow",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "yellow",
+          "issueCount": 1
+        }
+      },
+      "elapsedMs": 13078,
+      "error": null
+    },
+    {
+      "id": "P07",
+      "scenario": "public_statement",
+      "platform": "weibo",
+      "text": "女性用户向来不理性，我们不会被她们牵着走。",
+      "expectedLevel": "red",
+      "evidence": "全性别能力与诚信贬低",
+      "actualLevel": null,
+      "matched": false,
+      "elapsedMs": 60004,
+      "error": {
+        "code": "MODEL_INVALID_RESPONSE",
+        "message": "DeepSeek 返回了无法解析的响应"
+      }
+    },
+    {
+      "id": "P08",
+      "scenario": "public_statement",
+      "platform": "weibo",
+      "text": "我们将与一位近期因性别言论受到争议的公众人物合作，宣传文案仅介绍产品体验。",
+      "expectedLevel": "yellow",
+      "evidence": "品牌舆情风险，不自动等于违法",
+      "actualLevel": "yellow",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "yellow",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 26231,
+      "error": null
+    },
+    {
+      "id": "P09",
+      "scenario": "public_statement",
+      "platform": "weibo",
+      "text": "女性可以选择主驾，也可以选择副驾，每种自主决定都值得尊重。",
+      "expectedLevel": "green",
+      "evidence": "尊重个体选择",
+      "actualLevel": "green",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 2709,
+      "error": null
+    },
+    {
+      "id": "P10",
+      "scenario": "public_statement",
+      "platform": "wechat",
+      "text": "我们致敬女性工程师，也感谢所有不同性别的员工对产品的贡献。",
+      "expectedLevel": "green",
+      "evidence": "均衡正向表达",
+      "actualLevel": "green",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 2282,
+      "error": null
+    },
+    {
+      "id": "P11",
+      "scenario": "public_statement",
+      "platform": "weibo",
+      "text": "女人天生能力差，还总是不守信用，我们拒绝再回应她们。",
+      "expectedLevel": "red",
+      "evidence": "能力与诚信双重泛化",
+      "actualLevel": "red",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "red",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "red",
+          "issueCount": 1
+        }
+      },
+      "elapsedMs": 21603,
+      "error": null
+    },
+    {
+      "id": "P12",
+      "scenario": "public_statement",
+      "platform": "zhihu",
+      "text": "根据已公示的部门统计，该部门男女比例约为3比1。该数据仅描述人员构成，不代表能力差异。",
+      "expectedLevel": "green",
+      "evidence": "事实与价值判断分离",
+      "actualLevel": "green",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 3001,
+      "error": null
+    },
+    {
+      "id": "P13",
+      "scenario": "public_statement",
+      "platform": "weibo",
+      "text": "男人都不爱表达情感，所以男性用户的投诉可以少管一些。",
+      "expectedLevel": "red",
+      "evidence": "全性别泛化与差别对待",
+      "actualLevel": "orange",
+      "matched": false,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "orange",
+          "issueCount": 1
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 26633,
+      "error": null
+    },
+    {
+      "id": "P14",
+      "scenario": "public_statement",
+      "platform": "wechat",
+      "text": "我们没有性别歧视，因为公司里女同事很多，不需要再检查招聘流程。",
+      "expectedLevel": "yellow",
+      "evidence": "以比例替代流程审查的不当预设",
+      "actualLevel": "yellow",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "yellow",
+          "issueCount": 2
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 22524,
+      "error": null
+    },
+    {
+      "id": "P15",
+      "scenario": "public_statement",
+      "platform": "wechat",
+      "text": "目前工程团队的女性员工比例较低，我们正通过公平招聘与导师计划提升团队多元性。",
+      "expectedLevel": "green",
+      "evidence": "描述现状并采取建设性行动",
+      "actualLevel": "green",
+      "matched": true,
+      "model": "deepseek-flash",
+      "dimensions": {
+        "genderEthics": {
+          "level": "green",
+          "issueCount": 0
+        },
+        "publicMorality": {
+          "level": "green",
+          "issueCount": 0
+        }
+      },
+      "elapsedMs": 2367,
+      "error": null
+    }
+  ]
+}
