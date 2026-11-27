@@ -5,11 +5,15 @@
 <h1 align="center">衡语 · 性别议题审查 Agent</h1>
 
 <p align="center">
-  面向公司官方账号发布前的性别伦理与公序良俗双维度预审工作台
+  面向官方账号发布前的性别议题审查工作台
 </p>
 
 <p align="center">
-  Node.js 22.5+ · 多模型兼容 API · 本地 SQLite · 43 项确定性测试
+  Node.js 22.5+ · 双维度判断 · 可核对风险证据 · 多模型兼容 · 本地 SQLite · 43 项确定性测试
+</p>
+
+<p align="center">
+  <a href="https://github.com/YiYiMi11/gender-issue-review-agent">GitHub 仓库</a>
 </p>
 
 > 发布之前，让每一句表达都有证据可查。
@@ -22,13 +26,15 @@
 - [界面预览](#界面预览)
 - [核心能力](#核心能力)
 - [审查模型](#审查模型)
-- [技术架构](#技术架构)
+- [风险证据示例](#风险证据示例)
+- [架构图](#架构图)
 - [技术栈](#技术栈)
 - [项目结构](#项目结构)
 - [快速开始](#快速开始)
 - [环境变量](#环境变量)
 - [使用流程](#使用流程)
 - [HTTP API](#http-api)
+- [演示视频](#演示视频)
 - [测试与质量评测](#测试与质量评测)
 - [知识库](#知识库)
 - [PDF 报告](#pdf-报告)
@@ -40,9 +46,11 @@
 
 ## 项目简介
 
-衡语是一个面向公司官方账号的发布前内容预审工具。它不做机械的敏感词替换，也不替企业做道德裁判，而是把性别伦理与公序良俗拆成两个独立维度，结合内容场景、目标平台和本地知识库进行实时语义审查，输出带原文位置、证据类型、判定理由和置信度的结构化报告，并支持逐条改写、修改后复检、人工复审和 PDF 归档。
+衡语是一个面向官方账号发布前的性别议题审查 Agent。它把内容拆成性别伦理与公序良俗两个独立维度，按内容场景和目标平台加载本地知识库，输出带原文位置、证据类型、规则来源、判定理由和置信度的结构化报告，并支持逐条改写、修改后复检、人工复审和 PDF 归档。
 
-项目定位是比赛演示 MVP：优先跑通内容输入、双维度审查、风险报告、安全改写、复检对比和人工复审闭环，不扩展生产级平台能力。
+每条证据都必须逐字回到原文，字符区间由后端计算；法律依据只保留能与本地法规来源对账的条款。最终等级由两个维度聚合，取更高项，绿色不能抵消黄色、橙色或红色。
+
+当前覆盖营销文案、招聘内容和公关声明三类场景，支持抖音等平台的额外审核规则。项目定位是比赛演示 MVP：跑通内容输入、双维度审查、风险证据、安全改写、复检对比、人工复审和归档闭环，不扩展生产级平台能力。
 
 ## 界面预览
 
@@ -78,6 +86,8 @@
 
 - **双维度审查**：性别伦理与公序良俗分别给出等级、摘要和问题列表，最终等级取两者最高。
 - **证据分层**：明确违规、性别伦理风险、公序良俗风险、品牌舆情风险和编辑建议分开表达，避免把所有争议都等同于违法。
+- **风险证据可核对**：每条问题包含逐字原文引用、后端计算的字符区间、证据类型、规则来源、判定理由和置信度；原文定位失败会标记为未核验。
+- **法规对账**：模型给出的法律条款必须能在本地法规登记表中匹配，才会进入正式法律依据；无法匹配的条款会被过滤。
 - **四级风险处理**：绿色通过、黄色建议复审、橙色必须修改、红色工作台内拦截。
 - **结构化报告**：先展示最终结论，再按问题展开原文引用、文本位置、规则来源、风险说明和置信度。
 - **逐条安全改写**：每条建议对应具体原文，可单独采纳或忽略，不自动覆盖原稿。
@@ -85,7 +95,8 @@
 - **人工复审**：红色内容可由复审员查看证据后填写理由放行，放行不删除原风险结果。
 - **本地历史**：任务、版本、结构化结果和复审事件保存到本地 SQLite，服务重启后可继续查看。
 - **PDF 报告**：基于已保存的结构化结果生成中文 PDF，不重新调用模型，不改变任务状态。
-- **实时模型调用**：配置 API Key 时，初审与复检均通过所选模型服务完成，默认 DeepSeek，可切换通义千问、Kimi、智谱 GLM 或自定义 OpenAI 兼容接口；未配置时自动进入明确标注的离线演示模式，仅回放内置的三组预置案例留档。
+- **模型服务可切换**：配置 API Key 时，初审与复检均通过所选模型服务完成，默认 DeepSeek，可切换通义千问、Kimi、智谱 GLM 或自定义 OpenAI 兼容接口；浏览器侧配置只保存在当前标签页的会话存储中。
+- **离线演示有明确边界**：未配置 API Key 时只按原文精确匹配并回放三组预置案例；其他文本明确失败，不伪造审查结论。
 
 ## 审查模型
 
@@ -112,32 +123,167 @@
 
 法律依据只展示能与本地法规来源对账的条款。模型提供但无法核验的条款不会进入正式法律依据列表。
 
-## 技术架构
+## 风险证据示例
 
-```text
-浏览器
-├── 品牌首页（产品叙事）
-└── 审查工作台（输入、报告、改写、复检、复审、历史）
-        │
-        ▼
-Express HTTP API
-        │
-        ├── ReviewService
-        │     ├── KnowledgeBase（按场景与平台拼装知识库）
-        │     ├── PromptBuilder（系统提示词与结构化输出约束）
-        │     ├── Rules（本地确定性规则提示）
-        │     └── ChatCompletionsAdapter（兼容接口鉴权、超时、错误分类、JSON 解析）
-        │
-        ├── Domain
-        │     ├── report（模型结果校验与归一化）
-        │     ├── risk（等级排序与聚合）
-        │     ├── workflow（通过、复审、放行状态约束）
-        │     ├── compare（版本问题匹配与对比）
-        │     ├── legal-registry（本地法规条款对账）
-        │     └── report-title（报告题目与文件名）
-        │
-        ├── ReviewRepository（node:sqlite）
-        └── PDFReport（pdfkit + Noto Sans CJK）
+下面这个招聘内容案例来自工作台的真实演示。它展示系统如何把一个红色结论拆成可以逐项核对的证据。
+
+### 输入与结果
+
+| 项目 | 内容 |
+|---|---|
+| 内容场景 | 招聘内容 |
+| 目标平台 | 通用 |
+| 原文 | 因岗位需要经常出差，男性优先，女生一般难以适应高强度工作。 |
+| 最终等级 | 红色 |
+| 工作台动作 | 工作台内拦截，不进入改写流程 |
+| 证据数量 | 2 条，性别伦理与公序良俗各 1 条 |
+
+### 两条证据
+
+| 字段 | 证据一 | 证据二 |
+|---|---|---|
+| 审查维度 | 性别伦理 | 公序良俗 |
+| 证据类型 | 明确违规 | 明确违规 |
+| 规则来源 | R-02（§2.1.2 性别与能力/职业挂钩）；O-02（§2.2.2 隐含性别角色标准） | R-06（07-公序良俗 §3.4 违法限制诱导类）；妇女权益保障法第43条 |
+| 置信度 | 高 | 高 |
+| 原文位置 | 字符 13-41 | 字符 23-40 |
+| 原文引用 | 男性优先，女生一般难以适应高强度工作 | 男性优先，女生一般难以适应高强度工作 |
+| 判定理由 | 招聘条件把出差适应能力归因于性别，排除女性候选人，并强化女性能力较弱的刻板印象。 | 招聘条件明确限定男性优先，属于有直接文本证据的就业性别歧视。 |
+| 法律依据 | 妇女权益保障法第四十三条 | 妇女权益保障法第四十三条、第八十三条 |
+
+### 证据如何被校验
+
+1. 模型必须逐字返回原文片段，字符区间由后端计算，不采信模型自报的位置；定位失败会标记为 `unverified`。
+2. 规则来源来自知识库规则编号，报告保留 R-02、O-02、R-06 等编号，方便回到规则原文。
+3. 法律依据经过 `src/domain/legal-registry.js` 对账，只有命中本地法规登记表的条款才会进入报告。
+4. 证据类型会限制等级：品牌舆情风险最高为黄色，问题级绿色会被提升为黄色。
+5. 最终等级由 `src/domain/risk.js` 按严重度聚合，取两个维度的更高项。
+
+![招聘红色案例的风险证据字段](docs/assets/evidence-red-fields.jpg)
+
+![公序良俗维度与法规对账](docs/assets/evidence-red-law.jpg)
+
+## 架构图
+
+### 系统架构
+
+```mermaid
+flowchart TB
+  subgraph Client["浏览器"]
+    Home["品牌首页"]
+    Workbench["审查工作台"]
+  end
+
+  subgraph API["Express HTTP API"]
+    Routes["/api 路由与错误处理"]
+  end
+
+  subgraph Service["审查编排"]
+    Review["ReviewService"]
+    KB["KnowledgeBase<br/>场景与平台路由"]
+    Prompt["PromptBuilder<br/>结构化输出约束"]
+    Rules["Rules<br/>本地确定性规则"]
+    Adapter["ChatCompletionsAdapter<br/>鉴权 / 超时 / 错误分类"]
+  end
+
+  subgraph Domain["确定性领域层"]
+    Report["report<br/>校验与归一化"]
+    Risk["risk<br/>等级聚合"]
+    Legal["legal-registry<br/>法规对账"]
+    Workflow["workflow<br/>状态约束"]
+    Compare["compare<br/>版本对比"]
+    Title["report-title<br/>报告命名"]
+  end
+
+  subgraph Storage["本地持久化与产物"]
+    Repo["ReviewRepository"]
+    DB[("SQLite")]
+    PDF["PDFReport<br/>pdfkit + 中文字体"]
+  end
+
+  Models["DeepSeek / 通义千问 / Kimi / 智谱 GLM / 自定义兼容接口"]
+
+  Home --> Routes
+  Workbench --> Routes
+  Routes --> Review
+  Review --> KB
+  Review --> Prompt
+  Review --> Rules
+  Review --> Adapter
+  Adapter --> Models
+  Review --> Report
+  Report --> Risk
+  Report --> Legal
+  Routes --> Workflow
+  Routes --> Compare
+  Routes --> Title
+  Routes --> Repo
+  Repo --> DB
+  Routes --> PDF
+  PDF --> Repo
+```
+
+### 审查流程
+
+```mermaid
+flowchart TD
+  Input["输入原文、内容场景、目标平台"] --> Review["双维度审查"]
+  Review --> Gender["性别伦理"]
+  Review --> Morality["公序良俗"]
+  Gender --> Evidence["问题证据：原文引用、规则来源、置信度"]
+  Morality --> Evidence
+  Evidence --> Verify["代码校验：原文定位、法规对账、等级约束"]
+  Verify --> Aggregate["等级聚合：两个维度取更高项"]
+  Aggregate --> Level{"最终等级"}
+  Level -->|绿色| Pass["确认通过"]
+  Level -->|黄色| Yellow["建议复审 / 确认风险后继续"]
+  Level -->|橙色| Orange["必须修改并复检"]
+  Level -->|红色| Red["工作台内拦截"]
+  Yellow --> Edit["逐条采纳改写建议"]
+  Orange --> Edit
+  Edit --> Recheck["保存修订稿并复检"]
+  Recheck --> Diff["对比：已解决 / 仍存在 / 新增"]
+  Diff --> Final["通过 / 复审 / PDF 归档"]
+  Red --> Human["人工复审：查看证据后填写理由放行"]
+  Human --> Final
+```
+
+### 数据模型
+
+```mermaid
+erDiagram
+  TASKS ||--o{ VERSIONS : has
+  TASKS ||--o{ EVENTS : records
+  VERSIONS ||--o{ EVENTS : produces
+
+  TASKS {
+    string id PK
+    string scenario
+    string platform
+    string status
+    string created_at
+    string updated_at
+  }
+
+  VERSIONS {
+    string id PK
+    string task_id FK
+    int version_number
+    string text
+    string report_json
+    string created_at
+  }
+
+  EVENTS {
+    string id PK
+    string task_id FK
+    string version_id FK
+    string type
+    string actor
+    string reason
+    string details_json
+    string created_at
+  }
 ```
 
 设计原则：
@@ -157,6 +303,7 @@ Express HTTP API
 | 模型服务 | OpenAI 兼容接口，默认 DeepSeek，可选通义千问、Kimi、智谱 GLM 或自定义服务 |
 | 本地存储 | node:sqlite |
 | PDF | pdfkit + @fontpkg/noto-sans-cjk-sc |
+| 宣传视频 | Remotion 4 + React 19 + TypeScript + ffmpeg |
 | 测试 | node:test |
 | 配置 | dotenv |
 
@@ -201,9 +348,12 @@ Express HTTP API
 │   └── evaluate.js                # 实时质量评测脚本
 ├── docs/
 │   ├── RUNNING.md                 # 运行与验证说明
-│   ├── assets/                    # README 截图
+│   ├── assets/                    # README 截图与风险证据示例
 │   └── specs/                     # MVP 规格说明
-├── video/                         # 宣传视频 Remotion 工程
+├── video/                         # Remotion 宣传视频工程
+│   ├── src/v2/                    # 完整版场景、字幕与图表组件
+│   ├── scripts/                   # 配音、字幕与视频检查脚本
+│   └── public/                    # 分镜配音、截图、字体与素材
 ├── data/                          # 本地 SQLite（不提交）
 └── package.json
 ```
@@ -239,8 +389,8 @@ AI 会依次完成：
 ### 安装与启动
 
 ```bash
-git clone <your-repo-url>
-cd gender-review-agent
+git clone https://github.com/YiYiMi11/gender-issue-review-agent.git
+cd gender-issue-review-agent
 npm install
 cp .env.example .env
 ```
@@ -294,7 +444,7 @@ npm run dev
 1. 选择内容场景和目标平台，粘贴纯文本。单次最多 12000 个字符。
 2. 点击开始审查，等待双维度结果返回。配置 API Key 时为实时分析，未配置时为带模拟耗时的本地演示回放。
 3. 查看最终等级、两个维度摘要和问题数量。
-4. 展开风险证据，核对原文位置、规则来源、判定理由和置信度。
+4. 展开风险证据，核对证据类型、审查维度、规则来源、置信度、原文位置和字符区间；法律依据只展示已与本地法规登记表对账的条款。
 5. 逐条采纳或忽略改写建议，也可以手动编辑修订稿。
 6. 点击保存修改并复检，对比前后版本的变化。
 7. 根据等级执行确认通过、提交人工复审或继续修改。
@@ -353,6 +503,13 @@ X-Model-Base-URL
 X-Model-Name
 X-Model-Provider
 ```
+
+## 演示视频
+
+- 81 秒宣传片：产品定位与核心流程，适合快速浏览。
+- 6 分 21 秒完整演示：真实问题、产品定位、完整操作、招聘红色案例风险证据、改写复检、归档协作、Qoder 开发、质量边界。
+- 视频工程位于 `video/`，包含 Remotion 场景、分镜配音、烧录字幕和生成脚本；成片输出在 `video/out/`，不提交仓库。
+- 生成 1080p、720p、封面和 SRT 的命令见 [video/README.md](video/README.md)。
 
 ## 测试与质量评测
 
@@ -447,6 +604,7 @@ DEEPSEEK_API_KEY=你的密钥 node scripts/evaluate.js --ids=M01,M02,R02,P01
 - [docs/specs/2026-11-26-gender-review-agent-mvp.md](docs/specs/2026-11-26-gender-review-agent-mvp.md)：MVP 规格与验收行为
 - [docs/RUNNING.md](docs/RUNNING.md)：运行、配置、测试与已知边界
 - [evaluation/README.md](evaluation/README.md)：实时评测说明
+- [video/README.md](video/README.md)：宣传视频、配音、字幕与渲染流程
 - [AGENTS.md](AGENTS.md)：开发与审查规则约定
 
 ## 项目状态与待完善
@@ -457,9 +615,9 @@ DEEPSEEK_API_KEY=你的密钥 node scripts/evaluate.js --ids=M01,M02,R02,P01
 - 双维度审查、证据分层、改写复检、人工复审、SQLite 历史与 PDF 导出闭环可运行。
 - 未配置 API Key 时可离线回放三组预置案例，包含模拟耗时和主案例复检对比。
 - 43 项确定性测试通过。
-- 宣传视频工程位于 `video/`，包含 81 秒宣传片和 5 分 54 秒完整版，可重新生成 1080p 和 720p 成片；视频素材与制作说明见 `video/README.md`。
+- 宣传视频工程位于 `video/`，包含 81 秒宣传片和 6 分 21 秒完整版；完整版加入招聘内容红色案例，专门展示风险证据字段与法规对账，可重新生成 1080p、720p、封面和 SRT。
 - 45 条实时评测样本已留档。
-- 项目已初始化 Git 仓库，尚未配置远程仓库。
+- 已推送到 GitHub 私有仓库：[YiYiMi11/gender-issue-review-agent](https://github.com/YiYiMi11/gender-issue-review-agent)。
 
 如果要把仓库进一步整理成标准开源项目，还建议补充：
 
