@@ -34,7 +34,6 @@
 - [环境变量](#环境变量)
 - [使用流程](#使用流程)
 - [HTTP API](#http-api)
-- [演示视频](#演示视频)
 - [测试与质量评测](#测试与质量评测)
 - [知识库](#知识库)
 - [PDF 报告](#pdf-报告)
@@ -58,29 +57,11 @@
 
 ![首屏](docs/assets/home-hero.jpg)
 
-### 品牌海报
-
-![品牌海报](docs/assets/home-poster.jpg)
-
-### 核心能力
-
-![核心能力](docs/assets/home-capabilities.jpg)
-
-### 审查方法
-
-![审查方法](docs/assets/home-method.jpg)
-
-### 重点场景
-
-![重点场景](docs/assets/home-scenarios.jpg)
-
-### 结尾与页脚
-
-![结尾与页脚](docs/assets/home-cta.jpg)
-
 ### 审查工作台
 
 ![审查工作台](docs/assets/workbench.jpg)
+
+风险证据的实际界面见下文[风险证据示例](#风险证据示例)。
 
 ## 核心能力
 
@@ -303,7 +284,6 @@ erDiagram
 | 模型服务 | OpenAI 兼容接口，默认 DeepSeek，可选通义千问、Kimi、智谱 GLM 或自定义服务 |
 | 本地存储 | node:sqlite |
 | PDF | pdfkit + @fontpkg/noto-sans-cjk-sc |
-| 宣传视频 | Remotion 4 + React 19 + TypeScript + ffmpeg |
 | 测试 | node:test |
 | 配置 | dotenv |
 
@@ -350,10 +330,6 @@ erDiagram
 │   ├── RUNNING.md                 # 运行与验证说明
 │   ├── assets/                    # README 截图与风险证据示例
 │   └── specs/                     # MVP 规格说明
-├── video/                         # Remotion 宣传视频工程
-│   ├── src/v2/                    # 完整版场景、字幕与图表组件
-│   ├── scripts/                   # 配音、字幕与视频检查脚本
-│   └── public/                    # 分镜配音、截图、字体与素材
 ├── data/                          # 本地 SQLite（不提交）
 └── package.json
 ```
@@ -363,35 +339,30 @@ erDiagram
 ### 环境要求
 
 - Node.js 22.5 或更高版本，使用内置 `node:sqlite`。
-- 至少一个模型服务的 API Key：实时审查时需要，支持 DeepSeek、通义千问等 OpenAI 兼容服务；未配置也可使用三组预置案例的离线演示。
-- 实时审查时需要网络访问所选模型服务的 API。
+- 可选：至少一个 OpenAI 兼容模型服务的 API Key；没有 Key 也能启动离线演示。
+- 实时审查需要网络访问所选模型服务。
 
-### 用 AI 一句话启动
-
-如果你使用 Trae、Cursor、Claude Code、Codex 等能够读写文件并执行终端命令的 AI 编程工具，打开项目目录后直接发送这一句话：
-
-```text
-请阅读 README.md，按快速开始帮我安装依赖、根据 .env.example 创建 .env 并向我确认 DEEPSEEK_API_KEY，运行 npm test，然后启动 npm start，最后告诉我首页和工作台地址。如果暂时没有 API Key，保留为空并使用离线演示模式。
-```
-
-AI 会依次完成：
-
-1. 读取 README 和项目结构。
-2. 执行 `npm install` 安装依赖。
-3. 根据 `.env.example` 创建 `.env`，并提示你填入 DeepSeek API Key（默认模型服务）；暂时不填也可以启动离线演示。
-4. 执行 `npm test` 验证环境。
-5. 执行 `npm start` 启动服务，返回本地访问地址。
-
-如果 AI 工具没有终端执行权限，它会把命令列出来，你复制执行即可。API Key 只写入本地 `.env`，不要粘贴到聊天记录或提交到 Git。
-
-如果只想先看界面，可以先不配置 Key，直接启动后使用左侧三组演示输入；此时工作台会显示离线演示模式并回放本地预置结果。配置有效 Key 后，审查其他文本才会调用实时模型。
-
-### 安装与启动
+### 1. 克隆与安装
 
 ```bash
 git clone https://github.com/YiYiMi11/gender-issue-review-agent.git
 cd gender-issue-review-agent
 npm install
+```
+
+确认 Node 版本：
+
+```bash
+node -v
+```
+
+### 2. 配置模型
+
+实时审查需要 API Key。两种方式任选一种。
+
+方式一：服务端 `.env`，默认 DeepSeek。
+
+```bash
 cp .env.example .env
 ```
 
@@ -403,7 +374,11 @@ DEEPSEEK_BASE_URL=https://api.deepseek.com
 DEEPSEEK_MODEL=deepseek-flash
 ```
 
-启动：
+方式二：打开工作台右上角的模型设置。支持 DeepSeek、通义千问、Kimi、智谱 GLM 或自定义 OpenAI 兼容接口；Key 只保存在当前标签页的会话存储中，不写入项目文件或 SQLite。
+
+不配置 Key 也能启动。工作台会进入明确标注的离线演示模式，只按原文精确匹配并回放三组预置案例；输入其他文本会提示需要配置 API Key。
+
+### 3. 启动
 
 ```bash
 npm start
@@ -411,18 +386,24 @@ npm start
 
 访问：
 
-- 品牌首页：http://127.0.0.1:3000/
+- 首页：http://127.0.0.1:3000/
 - 审查工作台：http://127.0.0.1:3000/workbench.html
+- 健康检查：http://127.0.0.1:3000/api/health
 
-开发模式可使用文件监听：
+开发模式：
 
 ```bash
 npm run dev
 ```
 
-### 在浏览器中配置模型
+### 4. 常见问题
 
-工作台右上角提供模型设置。模型服务下拉可选择 DeepSeek、通义千问、Kimi、智谱 GLM 或自定义 OpenAI 兼容接口，选择后会自动填入 Base URL 和常用模型，也可以手动修改或输入其他模型名称。浏览器配置只保存在当前标签页的会话存储中，不写入项目文件或 SQLite；关闭标签页后需重新填写。未填写 API Key 且服务端也未配置时，工作台使用离线演示回放；选择恢复服务端配置后，请求继续使用服务端 `.env`。服务端环境变量只提供 DeepSeek 默认配置，使用其他服务商时需在浏览器设置中填写对应 API Key。
+- 端口被占用：`PORT=3001 npm start`
+- 页面提示需要 API Key：检查 `.env` 或工作台模型设置；离线演示只匹配三组预置文本
+- 实时审查失败：检查 Base URL、模型名、网络和超时设置；日志不会记录 Key 或完整原文
+- 想清空本地历史：停止服务后删除 `data/reviews.sqlite`
+
+第一次使用流程见下方[使用流程](#使用流程)。
 
 ## 环境变量
 
@@ -503,13 +484,6 @@ X-Model-Base-URL
 X-Model-Name
 X-Model-Provider
 ```
-
-## 演示视频
-
-- 81 秒宣传片：产品定位与核心流程，适合快速浏览。
-- 6 分 21 秒完整演示：真实问题、产品定位、完整操作、招聘红色案例风险证据、改写复检、归档协作、Qoder 开发、质量边界。
-- 视频工程位于 `video/`，包含 Remotion 场景、分镜配音、烧录字幕和生成脚本；成片输出在 `video/out/`，不提交仓库。
-- 生成 1080p、720p、封面和 SRT 的命令见 [video/README.md](video/README.md)。
 
 ## 测试与质量评测
 
@@ -604,7 +578,6 @@ DEEPSEEK_API_KEY=你的密钥 node scripts/evaluate.js --ids=M01,M02,R02,P01
 - [docs/specs/2026-11-26-gender-review-agent-mvp.md](docs/specs/2026-11-26-gender-review-agent-mvp.md)：MVP 规格与验收行为
 - [docs/RUNNING.md](docs/RUNNING.md)：运行、配置、测试与已知边界
 - [evaluation/README.md](evaluation/README.md)：实时评测说明
-- [video/README.md](video/README.md)：宣传视频、配音、字幕与渲染流程
 - [AGENTS.md](AGENTS.md)：开发与审查规则约定
 
 ## 项目状态与待完善
@@ -615,20 +588,11 @@ DEEPSEEK_API_KEY=你的密钥 node scripts/evaluate.js --ids=M01,M02,R02,P01
 - 双维度审查、证据分层、改写复检、人工复审、SQLite 历史与 PDF 导出闭环可运行。
 - 未配置 API Key 时可离线回放三组预置案例，包含模拟耗时和主案例复检对比。
 - 43 项确定性测试通过。
-- 宣传视频工程位于 `video/`，包含 81 秒宣传片和 6 分 21 秒完整版；完整版加入招聘内容红色案例，专门展示风险证据字段与法规对账，可重新生成 1080p、720p、封面和 SRT。
+- 宣传片与 6 分 21 秒完整演示视频保存在本地，不随仓库发布；完整版包含招聘内容红色案例的风险证据段落。
 - 45 条实时评测样本已留档。
 - 已推送到 GitHub 私有仓库：[YiYiMi11/gender-issue-review-agent](https://github.com/YiYiMi11/gender-issue-review-agent)。
 
-如果要把仓库进一步整理成标准开源项目，还建议补充：
-
-- `LICENSE`：根据比赛或公司要求选择 MIT、Apache-2.0 或保留所有权利。
-- `.github/workflows/ci.yml`：在 Node.js 22 和 24 上执行 `npm ci` 与 `npm test`。
-- `CONTRIBUTING.md`：开发约定、提交规范、测试要求。
-- `CHANGELOG.md`：记录版本变更。
-- `SECURITY.md`：说明漏洞报告方式和敏感数据处理。
-- Issue 与 Pull Request 模板。
-- `package.json` 中的 `license`、`repository`、`author` 和 `keywords` 字段。
-- 如用于公开演示，可补充 Dockerfile 或部署说明。
+后续如需公开协作，可再补 `LICENSE`、CI、`CONTRIBUTING`、`SECURITY` 和部署说明。
 
 ## 授权说明
 
