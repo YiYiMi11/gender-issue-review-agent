@@ -342,6 +342,33 @@ erDiagram
 - 可选：至少一个 OpenAI 兼容模型服务的 API Key；没有 Key 也能启动离线演示。
 - 实时审查需要网络访问所选模型服务。
 
+### 用 AI 一句话启动
+
+如果你使用 Trae、Cursor、Claude Code、Codex 等能够执行终端命令的 AI 工具，复制下面整段发给它：
+
+```text
+你在这个项目目录中帮我完成本地启动。先阅读 README.md 和 package.json，然后按下面步骤执行，不要修改业务代码，不要提交 Git。
+
+1. 检查 Node.js 版本，要求 22.5 或更高；不满足时告诉我，不要自行降级或改写项目。
+2. 如果当前目录不是项目根目录，克隆并进入：
+   git clone https://github.com/YiYiMi11/gender-issue-review-agent.git
+   cd gender-issue-review-agent
+3. 执行 npm install。
+4. 如果没有 .env，就从 .env.example 复制一份。然后询问我是否填写 DEEPSEEK_API_KEY：
+   - 我提供 Key 时，只写入本地 .env，不要回显、不要写入 README、测试、日志或 Git。
+   - 我暂时不提供时，保留为空，使用离线演示模式，不要伪造实时审查结果。
+5. 执行 npm test，确认 43 项测试通过。失败时先复现并告诉我具体错误，不要跳过测试。
+6. 启动 npm start。如果 3000 端口被占用，改用 PORT=3001 npm start。
+7. 启动成功后，访问并告诉我：
+   - 首页 http://127.0.0.1:3000/
+   - 工作台 http://127.0.0.1:3000/workbench.html
+   - 健康检查 http://127.0.0.1:3000/api/health
+   同时告诉我当前是实时模型模式还是离线演示模式。
+8. 最后给我一段简短说明：安装了哪些依赖、测试结果、访问地址、下一步该点哪里。
+```
+
+如果 AI 工具没有终端执行权限，它会把命令列出来，你复制执行即可。API Key 只写入本地 `.env`，不要粘贴到聊天记录或提交到 Git。
+
 ### 1. 克隆与安装
 
 ```bash
