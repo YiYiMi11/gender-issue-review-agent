@@ -1,10 +1,12 @@
 const path = require('node:path');
 const express = require('express');
 const { ReviewService, SCENARIOS, PLATFORMS } = require('./services/review-service');
+const { providerList } = require('./domain/model-providers');
 const { ReviewRepository } = require('./storage/review-repository');
 const { generateReportPdf } = require('./services/pdf-report');
 const { compareReports } = require('./domain/compare');
 const { assertCanPass, assertCanSubmitReview, assertCanRelease } = require('./domain/workflow');
+const { reportFileName, exportDateStamp } = require('./domain/report-title');
 const { AppError } = require('./lib/errors');
 
 function asyncRoute(handler) {
@@ -18,22 +20,24 @@ function requiredTask(repository, id) {
 }
 
 function modelConfigFromRequest(req) {
-  const apiKey = req.get('X-DeepSeek-API-Key');
-  const baseUrl = req.get('X-DeepSeek-Base-URL');
-  const model = req.get('X-DeepSeek-Model');
-  if (!apiKey && !baseUrl && !model) return null;
+  const apiKey = req.get('X-Model-API-Key');
+  const baseUrl = req.get('X-Model-Base-URL');
+  const model = req.get('X-Model-Name');
+  const provider = req.get('X-Model-Provider');
+  if (!apiKey && !baseUrl && !model && !provider) return null;
   if (baseUrl) {
     try {
       const parsed = new URL(baseUrl);
       if (!['https:', 'http:'].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error('invalid');
     } catch {
-      throw new AppError('MODEL_BASE_URL_INVALID', 'DeepSeek Base URL 必须是有效的 HTTP(S) 地址', 400);
+      throw new AppError('MODEL_BASE_URL_INVALID', 'Base URL 必须是有效的 HTTP(S) 地址', 400);
     }
   }
   return {
     apiKey: apiKey || undefined,
     baseUrl: baseUrl || undefined,
-    model: model || undefined
+    model: model || undefined,
+    provider: provider || undefined
   };
 }
 
@@ -44,18 +48,32 @@ function createApp({ reviewService = new ReviewService(), repository = new Revie
   app.use(express.static(path.join(__dirname, '..', 'public')));
 
   app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', modelConfigured: Boolean(process.env.DEEPSEEK_API_KEY), realtimeOnly: true });
+    const modelConfigured = Boolean(process.env.DEEPSEEK_API_KEY);
+    res.json({
+      status: 'ok',
+      modelConfigured,
+      realtimeOnly: modelConfigured,
+      demoFallback: !modelConfigured
+    });
   });
   app.get('/api/config', (req, res) => {
+    const envConfigured = Boolean(process.env.DEEPSEEK_API_KEY);
     res.json({
       scenarios: SCENARIOS,
       platforms: PLATFORMS,
       maxTextLength: 12000,
       demoPermissionMode: true,
+      demo: {
+        available: Boolean(reviewService.demoLibrary?.size),
+        enabled: !envConfigured,
+        cases: reviewService.demoLibrary?.list() || []
+      },
       model: {
-        envConfigured: Boolean(process.env.DEEPSEEK_API_KEY),
+        envConfigured,
+        defaultProvider: 'deepseek',
         defaultBaseUrl: process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com',
-        defaultModel: process.env.DEEPSEEK_MODEL || 'deepseek-flash'
+        defaultModel: process.env.DEEPSEEK_MODEL || 'deepseek-flash',
+        providers: providerList()
       }
     });
   });
@@ -119,11 +137,13 @@ function createApp({ reviewService = new ReviewService(), repository = new Revie
     const version = repository.getVersion(task.id, req.params.versionId);
     if (!version) throw new AppError('VERSION_NOT_FOUND', '审查版本不存在', 404);
     const pdf = await generateReportPdf(task, version);
-    const chineseName = `性别议题审查报告-${task.id}-v${version.versionNumber}.pdf`;
+    const exportedAt = new Date();
+    const fileName = reportFileName(task, version, exportedAt);
+    const asciiName = `gender-review-report-${task.scenario}-${version.report.overallLevel || 'unknown'}-v${version.versionNumber}-${task.id.slice(-6)}-${exportDateStamp(exportedAt)}.pdf`;
     res.status(200);
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Length', pdf.length);
-    res.setHeader('Content-Disposition', `attachment; filename="review-${task.id}-v${version.versionNumber}.pdf"; filename*=UTF-8''${encodeURIComponent(chineseName)}`);
+    res.setHeader('Content-Disposition', `attachment; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(fileName)}`);
     res.send(pdf);
   }));
 

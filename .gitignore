@@ -6,3 +6,8 @@ coverage/
 .DS_Store
 playwright-report/
 test-results/
+video/out/
+.trae/
+video/public/recording/page@*.webm
+video/public/clips/
+video/录屏*.mov

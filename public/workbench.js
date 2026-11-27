@@ -43,8 +43,23 @@ const DEMOS = {
   }
 };
 
-const state = { task: null, selectedVersionId: null, role: 'editor', dirty: false, busy: false, modelConfig: null, modelDefaults: null };
-const MODEL_STORAGE_KEY = 'hengya-deepseek-session-v1';
+const FALLBACK_PROVIDERS = [
+  {
+    id: 'deepseek', label: 'DeepSeek', baseUrl: 'https://api.deepseek.com', defaultModel: 'deepseek-flash',
+    models: ['deepseek-flash', 'deepseek-chat', 'deepseek-reasoner']
+  },
+  {
+    id: 'qwen', label: '通义千问', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', defaultModel: 'qwen-plus',
+    models: ['qwen-plus', 'qwen-max', 'qwen-turbo']
+  },
+  {
+    id: 'custom', label: '自定义（OpenAI 兼容）', baseUrl: '', defaultModel: '', models: []
+  }
+];
+
+const state = { task: null, selectedVersionId: null, role: 'editor', dirty: false, busy: false, modelConfig: null, modelDefaults: null, demoMode: false };
+const MODEL_STORAGE_KEY = 'hengya-model-session-v1';
+const LEGACY_MODEL_STORAGE_KEY = 'hengya-deepseek-session-v1';
 const PROGRESS_STEPS = [
   { at: 8, label: '解析文本与平台语境' },
   { at: 26, label: '匹配知识库与风险规则' },
@@ -81,7 +96,7 @@ function riskBadge(level) {
 
 function readModelConfig() {
   try {
-    const stored = sessionStorage.getItem(MODEL_STORAGE_KEY);
+    const stored = sessionStorage.getItem(MODEL_STORAGE_KEY) || sessionStorage.getItem(LEGACY_MODEL_STORAGE_KEY);
     const parsed = stored ? JSON.parse(stored) : null;
     return parsed && typeof parsed === 'object' ? parsed : null;
   } catch {
@@ -92,6 +107,7 @@ function readModelConfig() {
 function saveModelConfig(config) {
   state.modelConfig = config;
   try {
+    sessionStorage.removeItem(LEGACY_MODEL_STORAGE_KEY);
     if (config) sessionStorage.setItem(MODEL_STORAGE_KEY, JSON.stringify(config));
     else sessionStorage.removeItem(MODEL_STORAGE_KEY);
   } catch {
@@ -100,29 +116,128 @@ function saveModelConfig(config) {
   updateModelStatus();
 }
 
+function modelProviders() {
+  const providers = state.modelDefaults?.model?.providers;
+  return Array.isArray(providers) && providers.length ? providers : FALLBACK_PROVIDERS;
+}
+
+function providerById(id) {
+  return modelProviders().find((provider) => provider.id === id) || null;
+}
+
+function providerDisplayName(provider) {
+  if (!provider) return '模型服务';
+  return provider.id === 'custom' ? '自定义模型服务' : provider.label;
+}
+
+function normalizeUrl(value) {
+  return String(value || '').replace(/\/+$/, '');
+}
+
+function resolveProviderId(config) {
+  const providers = modelProviders();
+  if (config?.provider && providers.some((provider) => provider.id === config.provider)) return config.provider;
+  const baseUrl = normalizeUrl(config?.baseUrl);
+  if (baseUrl) {
+    const matched = providers.find((provider) => provider.baseUrl && normalizeUrl(provider.baseUrl) === baseUrl);
+    return matched ? matched.id : 'custom';
+  }
+  if (config?.model) return 'custom';
+  const defaultId = state.modelDefaults?.model?.defaultProvider || 'deepseek';
+  return providers.some((provider) => provider.id === defaultId) ? defaultId : providers[0].id;
+}
+
+function providerPreset(provider) {
+  const defaults = state.modelDefaults?.model || {};
+  const defaultProvider = defaults.defaultProvider || 'deepseek';
+  if (provider.id === defaultProvider) {
+    return {
+      baseUrl: defaults.defaultBaseUrl || provider.baseUrl || '',
+      model: defaults.defaultModel || provider.defaultModel || ''
+    };
+  }
+  return { baseUrl: provider.baseUrl || '', model: provider.defaultModel || '' };
+}
+
+function activeProvider() {
+  if (state.modelConfig) return providerById(resolveProviderId(state.modelConfig));
+  return providerById(state.modelDefaults?.model?.defaultProvider || 'deepseek');
+}
+
 function modelHeaders() {
   const config = state.modelConfig;
   if (!config) return {};
   return {
-    ...(config.apiKey ? { 'X-DeepSeek-API-Key': config.apiKey } : {}),
-    ...(config.baseUrl ? { 'X-DeepSeek-Base-URL': config.baseUrl } : {}),
-    ...(config.model ? { 'X-DeepSeek-Model': config.model } : {})
+    ...(config.apiKey ? { 'X-Model-API-Key': config.apiKey } : {}),
+    ...(config.baseUrl ? { 'X-Model-Base-URL': config.baseUrl } : {}),
+    ...(config.model ? { 'X-Model-Name': config.model } : {}),
+    ...(config.provider ? { 'X-Model-Provider': config.provider } : {})
   };
+}
+
+function updateEmptyDescription() {
+  const empty = $('#empty-description');
+  if (!empty) return;
+  empty.textContent = state.demoMode
+    ? '未配置 API Key 时，可载入三组演示输入并回放本地预置报告；配置 API Key 后，其他文本将调用实时模型。'
+    : '提交文本后，可查看双维度结论、问题定位和安全改写。所有结果均来自当次实时模型调用。';
 }
 
 function updateModelStatus() {
   const defaults = state.modelDefaults?.model || {};
-  const model = state.modelConfig?.model || defaults.defaultModel || 'deepseek-flash';
+  const provider = activeProvider();
+  const model = state.modelConfig?.model || defaults.defaultModel || provider?.defaultModel || 'deepseek-flash';
   const configured = Boolean(state.modelConfig?.apiKey || defaults.envConfigured);
-  $('#model-status').textContent = configured ? `已配置 · ${model}` : '模型未配置';
+  state.demoMode = !configured;
+  $('#model-status').textContent = configured ? `实时 API · ${model}` : '离线演示模式';
+  $('#model-status').closest('.header-status')?.classList.toggle('demo', state.demoMode);
+  const privacy = $('#privacy-note-text');
+  if (privacy) {
+    privacy.textContent = configured
+      ? `原文将发送至${providerDisplayName(provider)}实时分析，任务记录仅保存到本地 SQLite。`
+      : '离线演示模式：仅回放项目内置的三组预置审查结果，不调用外部 API，任务记录仍保存到本地 SQLite。';
+  }
+  updateEmptyDescription();
+  const subtitle = $('#progress-subtitle');
+  if (subtitle) subtitle.textContent = state.demoMode ? '双维度演示回放' : '双维度实时分析';
+  const version = selectedVersion();
+  const changed = Boolean(version && $('#review-text').value !== version.text);
+  $('#submit-review span').textContent = changed ? '保存修改并复检' : state.demoMode ? '开始演示审查' : '开始实时审查';
+}
+
+function renderProviderOptions(selectedId) {
+  const select = $('#setting-provider');
+  select.replaceChildren(...modelProviders().map((provider) => {
+    const option = node('option', '', provider.label);
+    option.value = provider.id;
+    return option;
+  }));
+  select.value = selectedId;
+}
+
+function renderModelOptions(provider) {
+  const datalist = $('#setting-model-options');
+  datalist.replaceChildren(...(provider?.models || []).map((model) => {
+    const option = document.createElement('option');
+    option.value = model;
+    return option;
+  }));
 }
 
 function fillSettingsForm() {
-  const defaults = state.modelDefaults?.model || {};
+  const provider = providerById(resolveProviderId(state.modelConfig)) || modelProviders()[0];
+  const preset = providerPreset(provider);
+  renderProviderOptions(provider.id);
+  renderModelOptions(provider);
   $('#setting-api-key').value = state.modelConfig?.apiKey || '';
-  $('#setting-base-url').value = state.modelConfig?.baseUrl || defaults.defaultBaseUrl || 'https://api.deepseek.com';
-  $('#setting-model').value = state.modelConfig?.model || defaults.defaultModel || 'deepseek-flash';
-  const source = state.modelConfig?.apiKey ? '当前使用浏览器会话配置' : defaults.envConfigured ? '当前使用服务端环境配置' : '尚未配置可用密钥';
+  $('#setting-base-url').value = state.modelConfig?.baseUrl || preset.baseUrl;
+  $('#setting-model').value = state.modelConfig?.model || preset.model;
+  const defaults = state.modelDefaults?.model || {};
+  const source = state.modelConfig?.apiKey
+    ? `当前使用浏览器会话配置 · ${providerDisplayName(provider)}`
+    : defaults.envConfigured
+      ? `当前使用服务端环境配置 · ${providerDisplayName(providerById(defaults.defaultProvider || 'deepseek'))}`
+      : '未配置 API Key，将使用离线演示回放';
   $('#settings-status').textContent = source;
   $('#settings-status').classList.remove('error');
 }
@@ -132,7 +247,16 @@ async function loadModelSettings() {
   try {
     state.modelDefaults = await api('/api/config');
   } catch {
-    state.modelDefaults = { model: { envConfigured: false, defaultBaseUrl: 'https://api.deepseek.com', defaultModel: 'deepseek-flash' } };
+    state.modelDefaults = {
+      model: {
+        envConfigured: false,
+        defaultProvider: 'deepseek',
+        defaultBaseUrl: 'https://api.deepseek.com',
+        defaultModel: 'deepseek-flash',
+        providers: FALLBACK_PROVIDERS
+      },
+      demo: { available: true, cases: [] }
+    };
   }
   updateModelStatus();
   fillSettingsForm();
@@ -190,11 +314,10 @@ function startProgress(label) {
   steps.replaceChildren();
   for (const step of PROGRESS_STEPS) steps.append(node('li', '', step.label));
   updateProgress(3, label);
-  const workspace = $('.workspace');
-  workspace.insertBefore(progress, state.task ? $('#report-content') : $('.editor-panel'));
   progressTimer = setInterval(() => {
     const elapsed = Date.now() - progressStartedAt;
-    const percent = Math.min(94, 3 + elapsed / 260);
+    const divisor = state.demoMode ? 95 : 260;
+    const percent = Math.min(94, 3 + elapsed / divisor);
     const active = [...PROGRESS_STEPS].reverse().find((step) => percent >= step.at) || PROGRESS_STEPS[0];
     updateProgress(percent, active.label);
   }, 300);
@@ -239,12 +362,22 @@ function resetWorkspace() {
   $('#report-empty').hidden = false;
   $('#draft-state').textContent = '新任务';
   $('#review-text').value = '';
+  hideApplyHint();
   $('#scenario').value = 'marketing';
   $('#platform').value = 'weibo';
   updateCharCount();
+  updateEmptyDescription();
   clearNotice();
   updateRevisionStatus();
   renderHistorySelection();
+}
+
+function createNewTask() {
+  resetWorkspace();
+  if (state.demoMode) {
+    $('#empty-description').textContent = '离线模式暂不能使用自定义的审查内容。请先在右上角模型设置中填写模型 API Key，或从左侧载入三组预置演示输入。';
+    showNotice('离线模式暂不能使用自定义的审查内容，请先填写模型 API Key。');
+  }
 }
 
 function loadDemo(key) {
@@ -255,7 +388,7 @@ function loadDemo(key) {
   $('#platform').value = demo.platform;
   updateCharCount();
   updateRevisionStatus();
-  $('#draft-state').textContent = '已载入演示输入';
+  $('#draft-state').textContent = state.demoMode ? '已载入演示输入 · 离线回放' : '已载入演示输入';
   $('#review-text').focus();
 }
 
@@ -296,6 +429,7 @@ async function openTask(id) {
     state.dirty = false;
     const version = selectedVersion();
     $('#review-text').value = version.text;
+    hideApplyHint();
     $('#scenario').value = state.task.scenario;
     $('#platform').value = state.task.platform;
     $('#draft-state').textContent = '历史任务';
@@ -329,6 +463,7 @@ function renderVersion() {
   if (!version) return;
   const { report } = version;
   $('#version-label').textContent = `版本 ${version.versionNumber}`;
+  $('#demo-badge').hidden = !report.demo;
   const badge = riskBadge(report.overallLevel);
   badge.id = 'overall-badge';
   $('#overall-badge').replaceWith(badge);
@@ -558,6 +693,77 @@ function renderModifications() {
   }
 }
 
+function hideApplyHint() {
+  const hint = $('#apply-change-hint');
+  if (hint) hint.hidden = true;
+}
+
+function diffText(before, after) {
+  const a = Array.from(before);
+  const b = Array.from(after);
+  const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i -= 1) {
+    for (let j = b.length - 1; j >= 0; j -= 1) {
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const segments = [];
+  let i = 0;
+  let j = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      segments.push({ type: 'same', text: a[i] });
+      i += 1;
+      j += 1;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      segments.push({ type: 'removed', text: a[i] });
+      i += 1;
+    } else {
+      segments.push({ type: 'added', text: b[j] });
+      j += 1;
+    }
+  }
+  while (i < a.length) {
+    segments.push({ type: 'removed', text: a[i] });
+    i += 1;
+  }
+  while (j < b.length) {
+    segments.push({ type: 'added', text: b[j] });
+    j += 1;
+  }
+  const merged = [];
+  for (const segment of segments) {
+    const last = merged[merged.length - 1];
+    if (last && last.type === segment.type) last.text += segment.text;
+    else merged.push({ ...segment });
+  }
+  return merged;
+}
+
+function renderDiffLine(label, segments, mode) {
+  const line = node('div', 'apply-change-line');
+  line.append(node('span', 'apply-change-label', label));
+  const text = node('span', 'apply-change-text');
+  for (const segment of segments) {
+    if (segment.type === 'same') text.append(document.createTextNode(segment.text));
+    else if (mode === 'old' && segment.type === 'removed') text.append(node('span', 'diff-removed', segment.text));
+    else if (mode === 'new' && segment.type === 'added') text.append(node('span', 'diff-added', segment.text));
+  }
+  line.append(text);
+  return line;
+}
+
+function showApplyHint(quote, suggestion) {
+  const hint = $('#apply-change-hint');
+  if (!hint) return;
+  const segments = diffText(quote, suggestion);
+  hint.replaceChildren();
+  const heading = node('div', 'apply-change-heading');
+  heading.append(node('strong', '', '已应用修改建议'), node('span', '', '顶部输入框已定位到修改位置'));
+  hint.append(heading, renderDiffLine('原文', segments, 'old'), renderDiffLine('改为', segments, 'new'));
+  hint.hidden = false;
+}
+
 async function applySuggestion(issue, suggestion, button) {
   if (state.role !== 'editor' || state.busy) return;
   const input = $('#review-text');
@@ -571,6 +777,9 @@ async function applySuggestion(issue, suggestion, button) {
   input.value = afterText;
   updateCharCount();
   updateRevisionStatus();
+  input.focus({ preventScroll: true });
+  input.setSelectionRange(index, index + suggestion.text.length);
+  document.querySelector('.editor-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   button.disabled = true;
   try {
     state.task = await api(`/api/reviews/${state.task.id}/modifications`, {
@@ -579,11 +788,13 @@ async function applySuggestion(issue, suggestion, button) {
     });
     renderEvents();
     renderModifications();
+    showApplyHint(issue.quote, suggestion.text);
     showNotice('已更新顶部输入框，并保存修改记录。');
   } catch (error) {
     input.value = beforeText;
     updateCharCount();
     updateRevisionStatus();
+    hideApplyHint();
     showNotice(`修改记录保存失败，已恢复原输入：${error.message}`, true);
   } finally {
     button.disabled = false;
@@ -596,7 +807,7 @@ function updateRevisionStatus() {
   state.dirty = changed;
   $('#draft-state').textContent = changed ? '有未复检修改' : version ? '当前版本' : '新任务';
   $('#report-freshness').textContent = changed ? '输入已修改，待复检' : '当前版本';
-  $('#submit-review span').textContent = changed ? '保存修改并复检' : '开始实时审查';
+  $('#submit-review span').textContent = changed ? '保存修改并复检' : state.demoMode ? '开始演示审查' : '开始实时审查';
   $('#recheck').disabled = state.busy || !changed;
   if (version) renderWorkflow(version);
 }
@@ -625,8 +836,6 @@ function renderWorkflow(version) {
   const level = version.report.overallLevel;
   $('#pass-task').disabled = state.dirty || !['green', 'yellow'].includes(level) || state.task.status === 'passed' || state.task.status === 'released';
   $('#pass-task span').textContent = state.task.status === 'released' ? '已人工放行' : state.task.status === 'passed' ? '已确认通过' : level === 'yellow' ? '理解提示并确认通过' : '确认通过';
-  $('#submit-human-review').disabled = level !== 'red' || state.task.status === 'under_review' || state.task.status === 'released';
-  $('#release-task').disabled = level !== 'red' || state.task.status !== 'under_review';
 }
 
 function renderEvents() {
@@ -658,7 +867,9 @@ async function submitReview(event) {
     state.selectedVersionId = state.task.versions[0].id;
     state.dirty = false;
     renderTask();
-    showNotice('实时审查已完成，报告与首个版本已保存。');
+    showNotice(state.task.versions[0].report.demo
+      ? '演示回放完成：已加载本地预置审查结果，报告与首个版本已保存。'
+      : '实时审查已完成，报告与首个版本已保存。');
     loadHistory();
     succeeded = true;
   } catch (error) {
@@ -681,7 +892,9 @@ async function recheck() {
     state.selectedVersionId = state.task.versions[state.task.versions.length - 1].id;
     state.dirty = false;
     renderTask();
-    showNotice('复检已完成，已生成版本对比。');
+    showNotice(state.task.versions[state.task.versions.length - 1].report.demo
+      ? '演示回放完成：已生成版本对比并保存。'
+      : '复检已完成，已生成版本对比。');
     loadHistory();
     succeeded = true;
   } catch (error) {
@@ -710,6 +923,16 @@ async function workflowAction(type) {
   }
 }
 
+function fileNameFromResponse(response, fallback) {
+  const disposition = response.headers.get('Content-Disposition') || '';
+  const encoded = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+  if (encoded) {
+    try { return decodeURIComponent(encoded[1]); } catch {}
+  }
+  const plain = disposition.match(/filename="([^"]+)"/i);
+  return plain ? plain[1] : fallback;
+}
+
 async function downloadPdf() {
   const version = selectedVersion();
   if (!version) return;
@@ -724,7 +947,7 @@ async function downloadPdf() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `审查报告-${state.task.id}-v${version.versionNumber}.pdf`;
+    link.download = fileNameFromResponse(response, `性别议题审查报告-v${version.versionNumber}.pdf`);
     document.body.append(link);
     link.click();
     link.remove();
@@ -739,14 +962,17 @@ async function downloadPdf() {
 
 $('#review-form').addEventListener('submit', submitReview);
 $('#recheck').addEventListener('click', recheck);
-$('#new-task').addEventListener('click', resetWorkspace);
-$('#clear-text').addEventListener('click', () => { $('#review-text').value = ''; updateCharCount(); });
-$('#review-text').addEventListener('input', () => { updateCharCount(); updateRevisionStatus(); });
+$('#new-task').addEventListener('click', createNewTask);
+$('#clear-text').addEventListener('click', () => { $('#review-text').value = ''; hideApplyHint(); updateCharCount(); });
+$('#review-text').addEventListener('input', () => { hideApplyHint(); updateCharCount(); updateRevisionStatus(); });
 $('#version-select').addEventListener('change', (event) => {
   state.selectedVersionId = event.target.value;
   state.dirty = false;
   const version = selectedVersion();
-  if (version) $('#review-text').value = version.text;
+  if (version) {
+    $('#review-text').value = version.text;
+    hideApplyHint();
+  }
   updateCharCount();
   renderVersion();
 });
@@ -771,11 +997,30 @@ $('#cancel-settings').addEventListener('click', () => $('#settings-dialog').clos
 $('#settings-dialog').addEventListener('click', (event) => {
   if (event.target === $('#settings-dialog')) $('#settings-dialog').close();
 });
+$('#setting-provider').addEventListener('change', (event) => {
+  const provider = providerById(event.target.value);
+  if (!provider) return;
+  const preset = providerPreset(provider);
+  renderModelOptions(provider);
+  $('#setting-base-url').value = preset.baseUrl;
+  $('#setting-model').value = preset.model;
+  $('#settings-status').textContent = provider.id === 'custom'
+    ? '请填写兼容 OpenAI 协议的 Base URL 与模型名称。'
+    : `已载入${provider.label}预设，可按需修改接口地址与模型。`;
+  $('#settings-status').classList.remove('error');
+});
 $('#settings-form').addEventListener('submit', (event) => {
   event.preventDefault();
+  const providerId = $('#setting-provider').value;
+  const provider = providerById(providerId);
   const apiKey = $('#setting-api-key').value.trim();
   const baseUrl = $('#setting-base-url').value.trim();
   const model = $('#setting-model').value.trim();
+  if (!provider) {
+    $('#settings-status').textContent = '请选择模型服务商。';
+    $('#settings-status').classList.add('error');
+    return;
+  }
   try {
     const parsed = new URL(baseUrl);
     if (!['https:', 'http:'].includes(parsed.protocol)) throw new Error('invalid');
@@ -789,13 +1034,25 @@ $('#settings-form').addEventListener('submit', (event) => {
     $('#settings-status').classList.add('error');
     return;
   }
-  if (!apiKey && !state.modelDefaults?.model?.envConfigured) {
-    $('#settings-status').textContent = '服务端未配置密钥，请填写 API Key。';
+  const defaults = state.modelDefaults?.model || {};
+  const defaultProviderId = defaults.defaultProvider || 'deepseek';
+  if (!apiKey && defaults.envConfigured && providerId !== defaultProviderId) {
+    $('#settings-status').textContent = `服务端 API Key 属于${providerDisplayName(providerById(defaultProviderId))}，使用${providerDisplayName(provider)}时请填写对应的 API Key。`;
     $('#settings-status').classList.add('error');
     return;
   }
-  saveModelConfig({ ...(apiKey ? { apiKey } : {}), baseUrl, model });
-  $('#settings-status').textContent = apiKey ? '配置已保存到当前标签页会话。' : '已保存 Base URL 与模型，密钥继续使用服务端环境配置。';
+  if (!apiKey && !defaults.envConfigured) {
+    saveModelConfig(null);
+    $('#settings-status').textContent = '未填写 API Key，使用离线演示回放。';
+    $('#settings-status').classList.remove('error');
+    $('#settings-dialog').close();
+    showNotice('未填写 API Key，当前使用离线演示模式，仅支持三组预置输入。');
+    return;
+  }
+  saveModelConfig({ provider: providerId, ...(apiKey ? { apiKey } : {}), baseUrl, model });
+  $('#settings-status').textContent = apiKey
+    ? `配置已保存到当前标签页会话 · ${providerDisplayName(provider)}`
+    : '已保存服务商、Base URL 与模型，密钥继续使用服务端环境配置。';
   $('#settings-status').classList.remove('error');
   $('#settings-dialog').close();
   showNotice('模型配置已更新，下次审查请求生效。');
@@ -803,7 +1060,7 @@ $('#settings-form').addEventListener('submit', (event) => {
 $('#clear-settings').addEventListener('click', () => {
   saveModelConfig(null);
   fillSettingsForm();
-  showNotice('已恢复服务端默认模型配置。');
+  showNotice(state.demoMode ? '已恢复服务端默认配置，当前使用离线演示模式。' : '已恢复服务端默认模型配置。');
 });
 
 updateCharCount();

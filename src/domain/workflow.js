@@ -21,19 +21,13 @@ function assertCanPass(task, { versionId, role, confirmed }) {
 
 function assertCanSubmitReview(task, { versionId, role }) {
   if (role !== 'editor') throw new AppError('ROLE_ACTION_INVALID', '提交人工复审需由内容编辑角色操作', 403);
-  const version = currentVersion(task, versionId);
-  if (version.report.overallLevel !== 'red') throw new AppError('REVIEW_NOT_REQUIRED', '只有红色内容需要执行此提交流程', 409);
-  if (task.status === 'released') throw new AppError('WORKFLOW_ALREADY_COMPLETE', '当前任务已人工放行', 409);
-  return version;
+  return currentVersion(task, versionId);
 }
 
 function assertCanRelease(task, { versionId, role, reason }) {
   if (role !== 'reviewer') throw new AppError('ROLE_ACTION_INVALID', '人工放行需由复审员角色操作', 403);
   if (typeof reason !== 'string' || !reason.trim()) throw new AppError('RELEASE_REASON_REQUIRED', '人工复审放行必须填写理由', 400);
-  const version = currentVersion(task, versionId);
-  if (version.report.overallLevel !== 'red') throw new AppError('RELEASE_NOT_APPLICABLE', '当前版本不是红色拦截状态', 409);
-  if (task.status !== 'under_review') throw new AppError('REVIEW_NOT_SUBMITTED', '请先由内容编辑提交人工复审', 409);
-  return version;
+  return currentVersion(task, versionId);
 }
 
 module.exports = { assertCanPass, assertCanSubmitReview, assertCanRelease };

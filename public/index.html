@@ -4,30 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="面向公司官方账号的性别伦理与公序良俗双维度发布前审查工作台。">
+  <meta name="theme-color" content="#0e2b26">
   <title>衡语 · 性别议题审查 Agent</title>
   <link rel="icon" href="/favicon.png" type="image/png">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body class="home-page">
   <header class="site-header">
-    <a class="brand" href="/"><span class="brand-mark"><img src="/assets/hengya-logo.png" alt="衡语图标"></span><span><strong>衡语</strong><small>性别议题审查 Agent</small></span></a>
+    <a class="brand" href="/"><span class="brand-mark"><img src="/assets/gender-review-logo.png" alt="衡语图标"></span><span><strong>衡语</strong><small>性别议题审查 Agent</small></span></a>
     <nav class="header-nav" aria-label="主导航">
-      <a href="#capabilities">能力</a><a href="#method">方法</a><a href="#scenarios">场景</a>
-      <a class="button button-small" href="/workbench.html">进入工作台</a>
+      <a href="#capabilities">能力</a><a href="#flow">全流程</a><a href="#poster">视觉</a><a href="#method">方法</a><a href="#scenarios">场景</a>
+      <a class="button button-small" href="/workbench.html">进入工作台<svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-arrow-right"></use></svg></a>
     </nav>
   </header>
 
   <main>
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">性别伦理 <span>×</span> 公序良俗</p>
-        <h1>内容发布之前，<br>让风险有证据可查。</h1>
+        <p class="eyebrow"><span class="eyebrow-line"></span>性别伦理 <i>×</i> 公序良俗</p>
+        <h1>内容发布之前，<br>让风险<em>有证据可查</em>。</h1>
         <p class="hero-description">不是机械替换敏感词，也不是替企业做道德裁判。衡语结合语境给出双维度风险证据、安全改写和修改后复检，让每一次发布决定都有据可依。</p>
-        <div class="hero-actions"><a class="button" href="/workbench.html">开始实时审查</a><a class="text-link" href="#method">查看审查方法</a></div>
-        <p class="live-note"><span class="status-dot"></span><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-scan"></use></svg>DeepSeek 官方 API 实时分析 · 不使用预置审查结果</p>
+        <div class="hero-actions">
+          <a class="button" href="/workbench.html">进入审查工作台<svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-arrow-right"></use></svg></a>
+          <a class="text-link" href="#method">查看审查方法<svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-arrow-right"></use></svg></a>
+        </div>
+        <p class="live-note"><span class="status-dot"></span>实时模型分析 · 未配置 Key 时演示三组预置案例</p>
       </div>
+
       <div class="hero-carousel" id="hero-carousel" aria-roledescription="轮播" aria-label="性别议题识别示例">
-        <div class="carousel-heading"><span>识别示例</span><span id="carousel-counter" class="mono">01 / 04</span></div>
+        <div class="carousel-heading"><span>识别示例 / REVIEW SAMPLES</span><span id="carousel-counter" class="mono">01 / 04</span></div>
         <div class="carousel-stage">
           <article class="showcase-card is-active" data-index="0" aria-hidden="false">
             <div class="visual-top"><span>营销文案 / 母亲节</span><span class="mono">EXAMPLE 01</span></div>
@@ -78,41 +83,106 @@
       </div>
     </section>
 
-    <section class="trust-strip" aria-label="产品特点"><span><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-layers"></use></svg>双维度独立判断</span><span><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-shield-check"></use></svg>证据与舆情分层</span><span><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-edit"></use></svg>逐条改写可编辑</span><span><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-history"></use></svg>复检版本可追踪</span></section>
+    <section class="poster-section" id="poster" aria-labelledby="poster-title">
+      <div class="poster-inner">
+        <div class="poster-copy">
+          <p class="eyebrow eyebrow-light"><span class="eyebrow-line"></span>品牌视觉 / BRAND PLATE</p>
+          <h2 id="poster-title">看见差异，<br>也守住边界。</h2>
+          <p>天平、对话气泡与两个人物剪影，构成衡语的主视觉。性别伦理与公序良俗被放进同一套证据框架，而不是互相抵消。</p>
+          <div class="palette" aria-label="品牌色板">
+            <span><i style="background:#0e2b26" aria-hidden="true"></i>墨绿</span>
+            <span><i style="background:#146c60" aria-hidden="true"></i>青绿</span>
+            <span><i style="background:#cfe6dc" aria-hidden="true"></i>薄荷</span>
+            <span><i style="background:#f5f3ec" aria-hidden="true"></i>纸白</span>
+          </div>
+          <a class="poster-link" href="/workbench.html">带着这套标准开始审查<svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-arrow-right"></use></svg></a>
+        </div>
+        <figure class="poster-figure">
+          <img src="/assets/gender-review-poster.jpg" alt="性别议题包容性校验 Agent 海报：AI 驱动的内容审查助手" width="1400" height="788" loading="lazy">
+          <figcaption><span>性别议题包容性校验 Agent</span><span>AI 驱动的内容审查助手</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section flow-section" id="flow" aria-labelledby="flow-title">
+      <div class="section-heading split">
+        <div><p class="eyebrow">全流程 / FLOW</p><h2 id="flow-title">一张图，<br>走完一次预审。</h2></div>
+        <p class="section-lead">上面是使用者路径，下面是系统工作流。从选场景到归档报告，每一步都能回到原文、证据和版本。</p>
+      </div>
+      <figure class="flow-figure">
+        <a href="/assets/hengyu-flowchart.png" target="_blank" rel="noopener" aria-label="打开全流程图大图">
+          <img src="/assets/hengyu-flowchart.png" alt="衡语使用流程与系统工作流总览图" width="1536" height="1024" loading="lazy">
+        </a>
+        <figcaption><span>使用流程 / 系统工作流</span><span>双维度预审 · 四级动作 · 只读归档</span></figcaption>
+      </figure>
+      <div class="flow-notes">
+        <article><span>01</span><h3>使用者路径</h3><p>选场景与平台，贴原文，看结论和证据，采纳改写，复检后归档。</p></article>
+        <article><span>02</span><h3>系统工作流</h3><p>Express API 编排，知识库与提示词按场景拼装，OpenAI 兼容适配器执行判断。</p></article>
+        <article><span>03</span><h3>确定性边界</h3><p>风险聚合、状态转换、版本对比由代码完成；PDF 只读已保存结果。</p></article>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="产品特点">
+      <div><span>01</span>双维度独立判断</div>
+      <div><span>02</span>证据与舆情分层</div>
+      <div><span>03</span>逐条改写可编辑</div>
+      <div><span>04</span>复检版本可追踪</div>
+    </section>
 
     <section class="section" id="capabilities">
-      <div class="section-heading"><p class="eyebrow">01 / 核心能力</p><h2>从发现风险，到完成复检。</h2><p>一个工作台承载完整预审流程，而不是只返回一段难以验证的文字。</p></div>
+      <div class="section-heading split">
+        <div><p class="eyebrow">01 / 核心能力</p><h2>从发现风险，<br>到完成复检。</h2></div>
+        <p class="section-lead">一个工作台承载完整预审流程，而不是只返回一段难以验证的文字。</p>
+      </div>
       <div class="feature-grid">
-        <article><span class="feature-number">01</span><h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-layers"></use></svg>双维度审查</h3><p>分别评估性别伦理与公序良俗，保留各自证据，最终等级取两者最高。</p></article>
-        <article><span class="feature-number">02</span><h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-shield-check"></use></svg>证据分层</h3><p>明确违规、伦理风险、舆情风险和编辑建议各归其位，避免把争议直接等同于违法。</p></article>
-        <article><span class="feature-number">03</span><h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-edit"></use></svg>逐条安全改写</h3><p>建议对应具体原文，可单独采纳或忽略；修订稿始终允许人工编辑。</p></article>
-        <article><span class="feature-number">04</span><h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-file-text"></use></svg>复检与报告</h3><p>比较前后版本的新增、仍存在和已解决问题，并下载中文 PDF 审查报告。</p></article>
+        <article><div class="feature-top"><span class="feature-index">01</span><span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-layers"></use></svg></span></div><h3>双维度审查</h3><p>分别评估性别伦理与公序良俗，保留各自证据，最终等级取两者最高。</p><span class="feature-tag">GENDER × PUBLIC</span></article>
+        <article><div class="feature-top"><span class="feature-index">02</span><span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-shield-check"></use></svg></span></div><h3>证据分层</h3><p>明确违规、伦理风险、舆情风险和编辑建议各归其位，避免把争议直接等同于违法。</p><span class="feature-tag">EVIDENCE LAYERS</span></article>
+        <article><div class="feature-top"><span class="feature-index">03</span><span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-edit"></use></svg></span></div><h3>逐条安全改写</h3><p>建议对应具体原文，可单独采纳或忽略；修订稿始终允许人工编辑。</p><span class="feature-tag">REWRITE · RECHECK</span></article>
+        <article><div class="feature-top"><span class="feature-index">04</span><span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-file-text"></use></svg></span></div><h3>复检与报告</h3><p>比较前后版本的新增、仍存在和已解决问题，并下载中文 PDF 审查报告。</p><span class="feature-tag">VERSION · PDF</span></article>
       </div>
     </section>
 
-    <section class="section method-section" id="method">
-      <div class="section-heading"><p class="eyebrow">02 / 审查方法</p><h2>四种颜色，四种明确动作。</h2></div>
-      <div class="risk-grid">
-        <article class="risk-card red"><span>红色</span><h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-x-circle"></use></svg>工作台内拦截</h3><p>清晰红线。修改复检，或提交人工复审。</p></article>
-        <article class="risk-card orange"><span>橙色</span><h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-alert-triangle"></use></svg>需要修改</h3><p>明显高风险表达。完成修改并重新审查。</p></article>
-        <article class="risk-card yellow"><span>黄色</span><h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-eye"></use></svg>建议复审</h3><p>语境不确定或无意识偏见，展开证据再决定。</p></article>
-        <article class="risk-card green"><span>绿色</span><h3><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-check-circle"></use></svg>审查通过</h3><p>当前规则与语境下未发现需要处理的风险。</p></article>
+    <section class="method-section" id="method">
+      <div class="method-inner">
+        <div class="section-heading split">
+          <div><p class="eyebrow">02 / 审查方法</p><h2>四种颜色，<br>四种明确动作。</h2></div>
+          <p class="section-lead">颜色只是提示，证据才决定结论。每个等级对应可执行的处理动作。</p>
+        </div>
+        <div class="risk-grid">
+          <article class="risk-card red"><span class="risk-index">01</span><h3><i class="risk-dot red" aria-hidden="true"></i>红色<small>工作台内拦截</small></h3><p>清晰红线。修改复检，或提交人工复审。</p></article>
+          <article class="risk-card orange"><span class="risk-index">02</span><h3><i class="risk-dot orange" aria-hidden="true"></i>橙色<small>需要修改</small></h3><p>明显高风险表达。完成修改并重新审查。</p></article>
+          <article class="risk-card yellow"><span class="risk-index">03</span><h3><i class="risk-dot yellow" aria-hidden="true"></i>黄色<small>建议复审</small></h3><p>语境不确定或无意识偏见，展开证据再决定。</p></article>
+          <article class="risk-card green"><span class="risk-index">04</span><h3><i class="risk-dot green" aria-hidden="true"></i>绿色<small>审查通过</small></h3><p>当前规则与语境下未发现需要处理的风险。</p></article>
+        </div>
+        <p class="boundary-note">工作台内拦截不代表已经控制外部平台发布。AI 结果仅供内部预审参考，不构成正式法律意见。</p>
       </div>
-      <p class="boundary-note">工作台内拦截不代表已经控制外部平台发布。AI 结果仅供内部预审参考，不构成正式法律意见。</p>
     </section>
 
-    <section class="section scenario-section" id="scenarios">
-      <div class="section-heading"><p class="eyebrow">03 / 重点场景</p><h2>为真实业务语境而审查。</h2></div>
+    <section class="section" id="scenarios">
+      <div class="section-heading split">
+        <div><p class="eyebrow">03 / 重点场景</p><h2>为真实业务语境<br>而审查。</h2></div>
+        <p class="section-lead">营销、招聘与公关声明优先覆盖，其余场景复用同一套证据标准。</p>
+      </div>
       <div class="scenario-list">
-        <article><span><svg class="icon icon-lg" aria-hidden="true"><use href="/icons.svg#i-message-square"></use></svg>营销文案</span><p>识别角色刻板印象、标签化称谓与对立表达，保留品牌创意。</p><small>微博 · 微信公众号 · 小红书</small></article>
-        <article><span><svg class="icon icon-lg" aria-hidden="true"><use href="/icons.svg#i-user-check"></use></svg>招聘内容</span><p>关注性别限制、能力预设与职场平等，区分法律依据和表达优化。</p><small>规则依据 · 语境判断</small></article>
-        <article><span><svg class="icon icon-lg" aria-hidden="true"><use href="/icons.svg#i-quote"></use></svg>公关声明</span><p>理解中性引述、批判性引用与认同式转述，保留完整复审记录。</p><small>引述识别 · 人工复审</small></article>
+        <article><span class="scenario-index">01</span><div><h3>营销文案</h3><p>识别角色刻板印象、标签化称谓与对立表达，保留品牌创意。</p></div><div class="scenario-meta"><small>微博 · 微信公众号 · 小红书</small><span class="scenario-arrow" aria-hidden="true">↗</span></div></article>
+        <article><span class="scenario-index">02</span><div><h3>招聘内容</h3><p>关注性别限制、能力预设与职场平等，区分法律依据和表达优化。</p></div><div class="scenario-meta"><small>规则依据 · 语境判断</small><span class="scenario-arrow" aria-hidden="true">↗</span></div></article>
+        <article><span class="scenario-index">03</span><div><h3>公关声明</h3><p>理解中性引述、批判性引用与认同式转述，保留完整复审记录。</p></div><div class="scenario-meta"><small>引述识别 · 人工复审</small><span class="scenario-arrow" aria-hidden="true">↗</span></div></article>
       </div>
     </section>
 
-    <section class="cta-section"><p class="eyebrow">REAL-TIME REVIEW</p><h2>让下一段对外表达，更经得起审视。</h2><a class="button button-light" href="/workbench.html">进入审查工作台<svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-arrow-right"></use></svg></a></section>
+    <section class="cta-section">
+      <img class="cta-watermark" src="/assets/gender-review-logo.png" alt="" aria-hidden="true">
+      <p class="eyebrow">REAL-TIME REVIEW</p>
+      <h2>让下一段对外表达，<br>更经得起审视。</h2>
+      <p class="cta-meta">双维度审查 · 本地版本记录 · PDF 报告归档</p>
+      <a class="button button-light" href="/workbench.html">进入审查工作台<svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-arrow-right"></use></svg></a>
+    </section>
   </main>
-  <footer class="site-footer"><span class="footer-brand"><img src="/assets/hengya-logo.png" alt="">衡语 · 比赛演示 MVP</span><span>纯文本审查 · 本地记录 · 实时模型调用</span></footer>
+  <footer class="site-footer">
+    <span class="footer-brand"><img src="/assets/gender-review-logo.png" alt="">衡语 · 性别议题审查 Agent</span>
+    <span class="footer-meta">纯文本审查 · 本地记录 · 离线演示与实时审查</span>
+    <span class="footer-note">比赛演示 MVP</span>
+  </footer>
   <script src="/home.js" defer></script>
 </body>
 </html>

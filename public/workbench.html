@@ -7,7 +7,7 @@
 </head>
 <body class="workbench-page" data-role="editor">
   <header class="workbench-header">
-    <a class="brand" href="/"><span class="brand-mark"><img src="/assets/hengya-logo.png" alt="衡语图标"></span><span><strong>衡语</strong><small>审查工作台</small></span></a>
+    <a class="brand" href="/"><span class="brand-mark"><img src="/assets/gender-review-logo.png" alt="衡语图标"></span><span><strong>衡语</strong><small>审查工作台</small></span></a>
     <div class="header-status"><span class="status-dot"></span><span id="model-status">实时 API</span><span class="divider"></span><span>演示权限模式</span></div>
     <div class="header-actions"><button id="open-settings" class="settings-button" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-settings"></use></svg>模型设置</button><div class="role-switch" aria-label="演示角色切换"><button class="active" data-role="editor" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-user"></use></svg>内容编辑</button><button data-role="reviewer" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-user-check"></use></svg>复审员</button></div></div>
   </header>
@@ -17,7 +17,7 @@
       <div class="panel-title"><h2>审查任务</h2><button id="new-task" class="icon-button" title="新建审查" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-plus"></use></svg></button></div>
       <div class="demo-cases"><p>演示输入</p><button data-demo="marketing" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-message-square"></use></svg><span>01</span>营销主案例</button><button data-demo="recruitment" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-user-check"></use></svg><span>02</span>招聘快演</button><button data-demo="statement" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-quote"></use></svg><span>03</span>公关声明快演</button></div>
       <div id="history-list" class="history-list"><p class="muted">暂无历史任务</p></div>
-      <div class="privacy-note"><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-lock"></use></svg>原文将发送至 DeepSeek 实时分析，任务记录仅保存到本地 SQLite。</div>
+      <div class="privacy-note"><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-lock"></use></svg><span id="privacy-note-text">原文将发送至所配置的模型服务实时分析，任务记录仅保存到本地 SQLite。</span></div>
     </aside>
 
     <main class="workspace">
@@ -27,22 +27,23 @@
           <div class="form-row"><label>内容场景<select id="scenario" required><option value="marketing">营销文案</option><option value="recruitment">招聘内容</option><option value="public_statement">公关声明</option><option value="social_media">社交媒体发文</option><option value="announcement">对外公告</option><option value="customer_service">客服回复</option><option value="collaboration">品牌联名活动</option><option value="general">通用内容</option></select></label><label>目标平台<select id="platform" required><option value="weibo">微博</option><option value="wechat">微信公众号</option><option value="xiaohongshu">小红书</option><option value="douyin">抖音</option><option value="zhihu">知乎</option></select></label></div>
           <label class="text-label" for="review-text">待审查文本</label>
           <textarea id="review-text" maxlength="12000" placeholder="粘贴营销文案、招聘内容或公关声明……" required></textarea>
+          <div id="apply-change-hint" class="apply-change-hint" role="status" aria-live="polite" hidden></div>
           <div class="editor-footer"><span id="char-count">0 / 12000</span><div><button id="clear-text" class="button button-ghost" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-refresh"></use></svg>清空</button><button id="submit-review" class="button" type="submit"><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-scan"></use></svg><span>开始实时审查</span></button></div></div>
         </form>
       </section>
 
       <div id="notice" class="notice" role="status" hidden></div>
       <section id="review-progress" class="review-progress" aria-live="polite" hidden>
-        <div class="progress-heading"><div class="progress-title"><span class="progress-spinner"></span><div><strong id="progress-label">正在准备审查</strong><small>双维度实时分析</small></div></div><span id="progress-percent">0%</span></div>
+        <div class="progress-heading"><div class="progress-title"><span class="progress-spinner"></span><div><strong id="progress-label">正在准备审查</strong><small id="progress-subtitle">双维度实时分析</small></div></div><span id="progress-percent">0%</span></div>
         <div class="progress-track"><span id="progress-bar"></span></div>
         <ol id="progress-steps" class="progress-steps"></ol>
         <p class="progress-note">阶段进度用于反馈当前请求状态，最终结论以返回报告为准。</p>
       </section>
 
-      <section id="report-empty" class="empty-report"><div class="empty-symbol">◎</div><h2>审查结果将在这里形成证据链</h2><p>提交文本后，可查看双维度结论、问题定位和安全改写。所有结果均来自当次实时模型调用。</p></section>
+      <section id="report-empty" class="empty-report"><div class="empty-symbol">◎</div><h2>审查结果将在这里形成证据链</h2><p id="empty-description">配置 API Key 后，审查结果来自当次实时模型调用；未配置时可回放三组本地预置案例。</p></section>
 
       <section id="report-content" hidden>
-        <div class="report-toolbar"><div><span id="version-label" class="subtle-badge">版本 1</span><span id="report-freshness" class="subtle-badge">当前版本</span><select id="version-select" aria-label="查看历史版本"></select></div><div class="report-toolbar-actions"><button id="recheck" class="button button-ghost" type="button" disabled><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-refresh"></use></svg>复检当前输入</button><button id="download-pdf" class="button button-ghost" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-download"></use></svg>下载审查报告 PDF</button></div></div>
+        <div class="report-toolbar"><div><span id="version-label" class="subtle-badge">版本 1</span><span id="demo-badge" class="subtle-badge demo-badge" hidden>演示回放</span><span id="report-freshness" class="subtle-badge">当前版本</span><select id="version-select" aria-label="查看历史版本"></select></div><div class="report-toolbar-actions"><button id="recheck" class="button button-ghost" type="button" disabled><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-refresh"></use></svg>复检当前输入</button><button id="download-pdf" class="button button-ghost" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-download"></use></svg>下载审查报告 PDF</button></div></div>
         <div class="verdict-card"><div><p>最终审查结论</p><h2 id="overall-badge" class="risk-badge">—</h2><span id="overall-action"></span></div><div class="verdict-meta"><span>问题 <strong id="issue-count">0</strong></span><span>模型 <strong id="model-name">—</strong></span><span>知识库 <strong id="kb-version">—</strong></span></div></div>
         <div class="dimension-grid"><article><div><span>性别伦理</span><strong id="gender-level">—</strong></div><p id="gender-summary"></p></article><article><div><span>公序良俗</span><strong id="morality-level">—</strong></div><p id="morality-summary"></p></article></div>
 
@@ -66,11 +67,13 @@
 
   <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
     <form id="settings-form">
-      <div class="settings-heading"><div><p class="eyebrow">MODEL CONNECTION</p><h2 id="settings-title">DeepSeek 模型设置</h2></div><button id="close-settings" class="icon-button" type="button" aria-label="关闭设置"><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-x-circle"></use></svg></button></div>
-      <p class="settings-description">配置仅用于当前浏览器标签页。API Key 保存在会话内存中，不会写入项目文件或本地数据库；关闭标签页后需重新填写。</p>
+      <div class="settings-heading"><div><p class="eyebrow">MODEL CONNECTION</p><h2 id="settings-title">模型设置</h2></div><button id="close-settings" class="icon-button" type="button" aria-label="关闭设置"><svg class="icon icon-sm" aria-hidden="true"><use href="/icons.svg#i-x-circle"></use></svg></button></div>
+      <p class="settings-description">选择模型服务商会自动填入兼容接口地址与常用模型，也可以选择自定义兼容接口。配置仅用于当前浏览器标签页。API Key 保存在会话内存中，不会写入项目文件或本地数据库；关闭标签页后需重新填写。未填写 API Key 时将使用本地预置结果进行离线演示。</p>
+      <label>模型服务<select id="setting-provider"></select></label>
       <label>API Key<input id="setting-api-key" type="password" autocomplete="off" placeholder="sk-..."></label>
       <label>Base URL<input id="setting-base-url" type="url" autocomplete="off" placeholder="https://api.deepseek.com"></label>
-      <label>模型名称<input id="setting-model" type="text" autocomplete="off" placeholder="deepseek-flash"></label>
+      <label>模型名称<input id="setting-model" type="text" list="setting-model-options" autocomplete="off" placeholder="deepseek-flash"><datalist id="setting-model-options"></datalist></label>
+      <p class="settings-hint">模型名称可从预设下拉中选择，也可以直接输入服务商提供的其他模型。</p>
       <p id="settings-status" class="settings-status">正在读取服务端默认配置……</p>
       <div class="settings-actions"><button id="clear-settings" class="button button-ghost" type="button">恢复服务端配置</button><div><button id="cancel-settings" class="button button-ghost" type="button">取消</button><button class="button" type="submit">保存配置</button></div></div>
     </form>

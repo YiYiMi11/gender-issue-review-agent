@@ -1,5 +1,6 @@
 const path = require('node:path');
 const PDFDocument = require('pdfkit');
+const { reportTitle } = require('../domain/report-title');
 
 const FONT_DIR = path.dirname(require.resolve('@fontpkg/noto-sans-cjk-sc/package.json'));
 const REGULAR_FONT = path.join(FONT_DIR, 'NotoSansCJKsc-Regular.otf');
@@ -12,11 +13,12 @@ const EVENT_LABELS = { review_completed: '完成实时初审', recheck_completed
 
 function generateReportPdf(task, version) {
   if (!task || !version?.report) return Promise.reject(new Error('缺少可导出的审查版本'));
+  const taskTitle = reportTitle(task, version);
   const doc = new PDFDocument({
     size: 'A4',
     margins: { top: 52, bottom: 58, left: 52, right: 52 },
     bufferPages: true,
-    info: { Title: `性别议题审查报告 ${task.id} v${version.versionNumber}`, Author: '衡语 · 性别议题审查 Agent', Subject: 'AI 辅助预审报告' }
+    info: { Title: taskTitle, Author: '衡语 · 性别议题审查 Agent', Subject: 'AI 辅助预审报告' }
   });
   const chunks = [];
   doc.on('data', (chunk) => chunks.push(chunk));
@@ -122,6 +124,7 @@ function generateReportPdf(task, version) {
 
   doc.font('NotoBold').fontSize(22).fillColor('#172b2a').text('衡语 · 性别议题审查报告');
   doc.font('NotoRegular').fontSize(10).fillColor('#4f6360').text('性别伦理 × 公序良俗｜AI 辅助预审', { lineGap: 5 });
+  doc.font('NotoBold').fontSize(11).fillColor('#146c60').text(taskTitle, { lineGap: 4 });
   doc.moveDown(.6);
   doc.moveTo(doc.page.margins.left, doc.y).lineTo(doc.page.width - doc.page.margins.right, doc.y).lineWidth(1).strokeColor('#146c60').stroke();
   doc.moveDown(.8);

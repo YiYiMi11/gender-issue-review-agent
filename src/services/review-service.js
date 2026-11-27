@@ -1,8 +1,10 @@
-const { DeepSeekAdapter } = require('../adapters/deepseek');
+const { ChatCompletionsAdapter } = require('../adapters/chat-completions');
+const { providerLabelFor } = require('../domain/model-providers');
 const { KnowledgeBase } = require('./knowledge-base');
 const { buildPrompts } = require('./prompt-builder');
 const { detectRuleHints } = require('../domain/rules');
 const { normalizeReport } = require('../domain/report');
+const { DemoPresetLibrary, buildDemoReport } = require('../demo/preset-library');
 const { AppError } = require('../lib/errors');
 
 const SCENARIOS = Object.freeze({
@@ -39,16 +41,31 @@ function validateReviewInput({ text, scenario, platform }) {
   return { text, scenario, platform };
 }
 
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 class ReviewService {
-  constructor({ modelAdapter = new DeepSeekAdapter(), knowledgeBase = new KnowledgeBase(), knowledgeBaseVersion = process.env.KNOWLEDGE_BASE_VERSION || '2026-11-26.1' } = {}) {
+  constructor({
+    modelAdapter = new ChatCompletionsAdapter(),
+    knowledgeBase = new KnowledgeBase(),
+    knowledgeBaseVersion = process.env.KNOWLEDGE_BASE_VERSION || '2026-11-26.1',
+    demoLibrary = new DemoPresetLibrary(),
+    demoDelayMs
+  } = {}) {
     this.modelAdapter = modelAdapter;
     this.knowledgeBase = knowledgeBase;
     this.knowledgeBaseVersion = knowledgeBaseVersion;
+    this.demoLibrary = demoLibrary;
+    const configuredDelay = demoDelayMs ?? Number(process.env.DEMO_DELAY_MS ?? NaN);
+    this.demoDelayMs = Number.isFinite(configuredDelay) && configuredDelay >= 0 ? configuredDelay : null;
   }
 
   async reviewText(input, modelConfig = null) {
     const { text, scenario, platform } = validateReviewInput(input);
-    const modelAdapter = modelConfig ? new DeepSeekAdapter(modelConfig) : this.modelAdapter;
+    const modelAdapter = modelConfig
+      ? new ChatCompletionsAdapter({ ...modelConfig, providerLabel: providerLabelFor(modelConfig.provider) })
+      : this.modelAdapter;
     const ruleHints = detectRuleHints(text);
     const { systemPrompt, userPrompt } = buildPrompts({
       text,
@@ -57,10 +74,33 @@ class ReviewService {
       ruleHints,
       knowledgeContext: this.knowledgeBase.contextFor(scenario, platform)
     });
-    const result = await modelAdapter.review({ systemPrompt, userPrompt });
-    return normalizeReport(result.data, text, {
+    try {
+      const result = await modelAdapter.review({ systemPrompt, userPrompt });
+      return normalizeReport(result.data, text, {
+        knowledgeBaseVersion: this.knowledgeBaseVersion,
+        model: result.model
+      });
+    } catch (error) {
+      if (error.code !== 'MODEL_NOT_CONFIGURED') throw error;
+      return this.reviewWithPreset({ text, scenario, platform });
+    }
+  }
+
+  async reviewWithPreset({ text, scenario, platform }) {
+    const entry = this.demoLibrary.match({ text, scenario, platform });
+    if (!entry) {
+      throw new AppError(
+        'DEMO_PRESET_NOT_FOUND',
+        '当前未配置 API Key，离线演示仅支持三组预置输入及营销主案例采纳建议后的修订稿；审查其他文本请先配置模型 API Key',
+        503
+      );
+    }
+    const delayMs = this.demoDelayMs ?? entry.delayMs;
+    if (delayMs > 0) await delay(delayMs);
+    return buildDemoReport(entry, {
       knowledgeBaseVersion: this.knowledgeBaseVersion,
-      model: result.model
+      modelLabel: this.demoLibrary.modelLabel,
+      source: this.demoLibrary.source
     });
   }
 }

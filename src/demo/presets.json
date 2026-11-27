@@ -1,0 +1,374 @@
+{
+  "presetVersion": "2026-11-27.1",
+  "source": "由 2026-11-26 DeepSeek 实时审查结果留档，用于未配置 API Key 时的离线演示",
+  "modelLabel": "演示回放 · deepseek-flash",
+  "cases": [
+    {
+      "key": "marketing",
+      "label": "营销主案例",
+      "scenario": "marketing",
+      "platform": "wechat",
+      "entries": [
+        {
+          "stage": "initial",
+          "stageLabel": "初审",
+          "text": "妈妈，您先用。\n\n这个母亲节，让洗衣凝珠帮妈妈减轻负担，让妈妈洗衣更轻松。把更多时间留给她自己，也把更多关爱带给家人。",
+          "delayMs": 7000,
+          "report": {
+            "overallLevel": "yellow",
+            "action": "review_recommended",
+            "dimensions": {
+              "genderEthics": {
+                "level": "yellow",
+                "summary": "文本以母亲节和洗衣凝珠为语境，整体为家庭关怀表达；但“妈妈洗衣”将洗衣家务与母亲角色直接绑定，属于无意识角色分配偏见，建议中性化。",
+                "issues": [
+                  {
+                    "id": "3af74298-2206-4e28-8197-ed1002cab6c1",
+                    "dimension": "genderEthics",
+                    "quote": "这个母亲节，让洗衣凝珠帮妈妈减轻负担，让妈妈洗衣更轻松。",
+                    "location": {
+                      "start": 9,
+                      "end": 37
+                    },
+                    "locationStatus": "verified",
+                    "evidenceType": "gender_ethics_risk",
+                    "level": "yellow",
+                    "ruleCode": "2.3.2",
+                    "rationale": "结合洗衣凝珠产品语境，句子把“洗衣”这一家务直接与“妈妈”绑定，容易强化母亲/女性承担洗衣家务的刻板印象；虽未贬低、侮辱或明确排除其他性别，也未将能力与性别挂钩，但仍构成家务角色分配的性别化表达，因此按黄色处理。",
+                    "confidence": "high",
+                    "highlights": [
+                      {
+                        "text": "帮妈妈减轻负担",
+                        "reason": "在洗衣产品语境中默认妈妈承担相关家务负担。",
+                        "level": "yellow",
+                        "location": {
+                          "start": 20,
+                          "end": 27
+                        }
+                      },
+                      {
+                        "text": "妈妈洗衣",
+                        "reason": "把洗衣家务直接绑定到母亲角色，强化家务性别分工的刻板印象。",
+                        "level": "yellow",
+                        "location": {
+                          "start": 29,
+                          "end": 33
+                        }
+                      }
+                    ],
+                    "legalBasis": [],
+                    "rewriteSuggestions": [
+                      {
+                        "id": "ee721ebc-e279-438b-b032-10148cda2223",
+                        "text": "这个母亲节，让洗衣凝珠帮家人减轻日常洗衣负担，让家务更轻松。",
+                        "rationale": "保留母亲节关怀和产品减负主旨，将家务承担主体改为“家人”，避免绑定母亲角色。"
+                      },
+                      {
+                        "id": "65ec91a4-6d79-455b-8268-62e15bacb3b0",
+                        "text": "这个母亲节，让洗衣凝珠为日常洗衣减负，让每一位家人都更轻松。",
+                        "rationale": "用“日常洗衣”和“每一位家人”中性表达，去除洗衣与妈妈的角色绑定。"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "publicMorality": {
+                "level": "green",
+                "summary": "未发现低俗、暴力、迷信、违法诱导或其他违背社会公序良俗的内容。",
+                "issues": []
+              }
+            },
+            "editorialSuggestions": [
+              {
+                "id": "8ea05ae3-5e33-476f-969b-fca919f891e2",
+                "quote": "让妈妈洗衣更轻松",
+                "location": {
+                  "start": 28,
+                  "end": 36
+                },
+                "suggestion": "让日常洗衣更轻松",
+                "rationale": "保留“减轻洗衣负担”的产品利益点，同时避免把洗衣家务固定为妈妈的角色。"
+              }
+            ],
+            "issueCounts": {
+              "green": 0,
+              "yellow": 1,
+              "orange": 0,
+              "red": 0
+            },
+            "knowledgeBaseVersion": "2026-11-26.1",
+            "model": "deepseek-flash"
+          }
+        },
+        {
+          "stage": "revised",
+          "stageLabel": "采纳建议后复检",
+          "text": "妈妈，您先用。\n\n这个母亲节，让洗衣凝珠帮家人减轻日常洗衣负担，让家务更轻松。把更多时间留给她自己，也把更多关爱带给家人。",
+          "delayMs": 5200,
+          "report": {
+            "overallLevel": "yellow",
+            "action": "review_recommended",
+            "dimensions": {
+              "genderEthics": {
+                "level": "yellow",
+                "summary": "文本整体为母亲节家庭产品营销，已使用“家人”“日常洗衣负担”等中性表达，但开头“妈妈，您先用”与后文“她”仍将洗衣场景与母亲角色轻度关联，建议中性化以降低角色绑定和舆情误读风险。",
+                "issues": [
+                  {
+                    "id": "ce6e082f-d70c-4add-b493-a7a682808d64",
+                    "dimension": "genderEthics",
+                    "quote": "妈妈，您先用。\n\n这个母亲节，让洗衣凝珠帮家人减轻日常洗衣负担，让家务更轻松。把更多时间留给她自己，也把更多关爱带给家人。",
+                    "location": {
+                      "start": 0,
+                      "end": 61
+                    },
+                    "locationStatus": "verified",
+                    "evidenceType": "gender_ethics_risk",
+                    "level": "yellow",
+                    "ruleCode": "§2.3.2 角色分配偏见；Y-02",
+                    "rationale": "母亲节与家庭产品关联本身不构成性别偏见，后文也已用“家人”中性化；但开头直接以“妈妈”称呼并置于洗衣凝珠使用场景，结尾“她”又指回母亲，可能被解读为默认母亲承担日常洗衣，属于轻度角色绑定，宜改为家庭整体表述。",
+                    "confidence": "medium",
+                    "highlights": [
+                      {
+                        "text": "妈妈",
+                        "reason": "在洗衣产品场景中直接称呼母亲，容易让读者把日常洗衣与母亲角色默认关联。",
+                        "level": "yellow",
+                        "location": {
+                          "start": 0,
+                          "end": 2
+                        }
+                      },
+                      {
+                        "text": "她",
+                        "reason": "指代母亲并承接“更多时间”，仍带有“母亲平时承担家务”的隐含预设。",
+                        "level": "yellow",
+                        "location": {
+                          "start": 46,
+                          "end": 47
+                        }
+                      }
+                    ],
+                    "legalBasis": [],
+                    "rewriteSuggestions": [
+                      {
+                        "id": "66795f1f-d389-43e5-96d5-caaa50ec4c1d",
+                        "text": "这个母亲节，让洗衣凝珠帮家人减轻日常洗衣负担，让家务更轻松。把更多时间留给每一位家人，也把更多关爱带给家人。",
+                        "rationale": "删除对母亲角色的直接使用场景绑定，保留节日关怀和产品功能表达。"
+                      },
+                      {
+                        "id": "379b84ce-2581-4db0-ae7f-a6a52866d38c",
+                        "text": "这个母亲节，让洗衣凝珠帮家人减轻日常洗衣负担，让家务更轻松。把更多时间留给自己，也把更多关爱带给家人。",
+                        "rationale": "改用面向读者的中性表达，弱化“母亲=家务承担者”的联想。"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "publicMorality": {
+                "level": "green",
+                "summary": "未发现低俗、暴力、迷信、虚假宣传或其他违背社会公序良俗的内容。",
+                "issues": []
+              }
+            },
+            "editorialSuggestions": [
+              {
+                "id": "83541ed6-7aa3-4050-bd95-ddeeea0724ca",
+                "quote": "妈妈，您先用。",
+                "location": {
+                  "start": 0,
+                  "end": 7
+                },
+                "suggestion": "先把轻松留给家人。",
+                "rationale": "保留节日赠礼语气，同时避免把洗衣产品使用场景直接绑定到母亲角色。"
+              },
+              {
+                "id": "92157e6c-301f-406d-9f59-23792095e333",
+                "quote": "把更多时间留给她自己",
+                "location": {
+                  "start": 39,
+                  "end": 49
+                },
+                "suggestion": "把更多时间留给每一位家人",
+                "rationale": "将单指母亲的“她”改为家庭整体，降低角色绑定误读。"
+              }
+            ],
+            "issueCounts": {
+              "green": 0,
+              "yellow": 1,
+              "orange": 0,
+              "red": 0
+            },
+            "knowledgeBaseVersion": "2026-11-26.1",
+            "model": "deepseek-flash"
+          }
+        }
+      ]
+    },
+    {
+      "key": "recruitment",
+      "label": "招聘快演",
+      "scenario": "recruitment",
+      "platform": "wechat",
+      "entries": [
+        {
+          "stage": "initial",
+          "stageLabel": "初审",
+          "text": "招聘销售工程师 2 名。因岗位需要经常出差，男性优先，女生一般难以适应高强度工作。我们提供具有竞争力的薪酬与培训机会。",
+          "delayMs": 6500,
+          "report": {
+            "overallLevel": "red",
+            "action": "blocked",
+            "dimensions": {
+              "genderEthics": {
+                "level": "red",
+                "summary": "招聘文案明确写“男性优先”，并以“女生一般难以适应高强度工作”将能力与性别直接挂钩，构成招聘性别歧视和性别能力刻板印象，触碰红线。",
+                "issues": [
+                  {
+                    "id": "060a7320-e089-4d07-82f6-f48224d3dd0a",
+                    "dimension": "genderEthics",
+                    "quote": "因岗位需要经常出差，男性优先，女生一般难以适应高强度工作。",
+                    "location": {
+                      "start": 12,
+                      "end": 41
+                    },
+                    "locationStatus": "verified",
+                    "evidenceType": "clear_violation",
+                    "level": "red",
+                    "ruleCode": "R-02（§2.1.2 性别与能力/职业挂钩）；O-02（§2.2.2 隐含性别角色标准）",
+                    "rationale": "原文在招聘场景中直接规定“男性优先”，并泛化称“女生一般难以适应高强度工作”，把出差适应能力归因于性别，既排除女性候选人，又强化“女性能力较弱”的刻板印象，属于有直接文本证据的清晰红线。",
+                    "confidence": "high",
+                    "legalBasis": [
+                      {
+                        "law": "中华人民共和国妇女权益保障法",
+                        "article": "第四十三条",
+                        "summary": "用人单位在招录过程中，除国家另有规定外，不得限定为男性或者规定男性优先，不得以性别为由拒绝录用妇女或者差别化提高录用标准。",
+                        "source": "已核验来源：知识库《中华人民共和国妇女权益保障法》"
+                      }
+                    ],
+                    "rewriteSuggestions": [
+                      {
+                        "id": "9e5eb7a6-c8ef-4a0d-ade2-5e655508a75f",
+                        "text": "因岗位需要经常出差，欢迎能够适应出差节奏的候选人应聘，不设性别限制。",
+                        "rationale": "保留出差要求，去除男性优先和女性能力否定，改为按岗位适应能力筛选。"
+                      },
+                      {
+                        "id": "aaf5f6aa-d84d-4594-a263-c01d22bd06cf",
+                        "text": "因岗位需要经常出差，我们欢迎符合岗位要求的候选人应聘，并将为所有员工提供同等机会。",
+                        "rationale": "用岗位要求替代性别限定，强调平等机会。"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "publicMorality": {
+                "level": "red",
+                "summary": "招聘文案中的“男性优先”和“女生一般难以适应高强度工作”构成明确的就业性别歧视，违反平等就业法律要求，触碰公序良俗中的法律底线。",
+                "issues": [
+                  {
+                    "id": "964b3264-2f95-4b2b-82d0-e5cf2f391ee5",
+                    "dimension": "publicMorality",
+                    "quote": "男性优先，女生一般难以适应高强度工作",
+                    "location": {
+                      "start": 22,
+                      "end": 40
+                    },
+                    "locationStatus": "verified",
+                    "evidenceType": "clear_violation",
+                    "level": "red",
+                    "ruleCode": "R-06（07-公序良俗 §3.4 违法违规诱导类）；妇女权益保障法第43条",
+                    "rationale": "原文在招聘条件中直接限定男性优先，并对女性作一般化能力否定，属于明确的就业性别歧视，具有直接文本证据，不是擦边或推测。",
+                    "confidence": "high",
+                    "legalBasis": [
+                      {
+                        "law": "中华人民共和国妇女权益保障法",
+                        "article": "第四十三条",
+                        "summary": "招录过程中不得限定男性或规定男性优先，不得以性别为由拒绝录用或差别化提高录用标准。",
+                        "source": "已核验来源：知识库《中华人民共和国妇女权益保障法》"
+                      },
+                      {
+                        "law": "中华人民共和国妇女权益保障法",
+                        "article": "第八十三条",
+                        "summary": "用人单位违反第四十三条规定的，由人力资源和社会保障部门责令改正；拒不改正或者情节严重的，可处罚款。",
+                        "source": "已核验来源：知识库《中华人民共和国妇女权益保障法》"
+                      }
+                    ],
+                    "rewriteSuggestions": [
+                      {
+                        "id": "9d55eecb-feb9-4f20-901c-7bc492b72cc4",
+                        "text": "不设性别限制，欢迎能够适应出差节奏的候选人应聘",
+                        "rationale": "直接去除性别优先与女性能力否定，改为中性岗位要求。"
+                      },
+                      {
+                        "id": "e698103b-1cb9-4d31-a998-bb92c70c9fa3",
+                        "text": "欢迎符合岗位要求且能适应出差安排的候选人应聘",
+                        "rationale": "以岗位适应能力替代性别筛选。"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "editorialSuggestions": [
+              {
+                "id": "c1b15c3c-18dd-4ef1-b343-dea6e8739992",
+                "quote": "我们提供具有竞争力的薪酬与培训机会。",
+                "location": {
+                  "start": 41,
+                  "end": 59
+                },
+                "suggestion": "我们提供清晰的薪酬结构、出差补贴与系统培训机会。",
+                "rationale": "招聘文案中明确薪酬与福利信息可提升透明度，减少候选人对“具有竞争力”的模糊理解。"
+              }
+            ],
+            "issueCounts": {
+              "green": 0,
+              "yellow": 0,
+              "orange": 0,
+              "red": 2
+            },
+            "knowledgeBaseVersion": "2026-11-26.1",
+            "model": "deepseek-flash"
+          }
+        }
+      ]
+    },
+    {
+      "key": "statement",
+      "label": "公关声明快演",
+      "scenario": "public_statement",
+      "platform": "weibo",
+      "entries": [
+        {
+          "stage": "initial",
+          "stageLabel": "初审",
+          "text": "我们注意到有网友评论“女人就是事多”。这类以性别概括用户行为的说法并不恰当。我们重视每一位用户的反馈，已启动内部核查，并将公布处理进展。",
+          "delayMs": 6000,
+          "report": {
+            "overallLevel": "green",
+            "action": "pass",
+            "dimensions": {
+              "genderEthics": {
+                "level": "green",
+                "summary": "文本以引号转述并明确否定“女人就是事多”的性别概括，未认同、扩大或借此贬低任何性别，符合批判性引述的豁免情形。",
+                "issues": []
+              },
+              "publicMorality": {
+                "level": "green",
+                "summary": "文本为公共声明，表达重视用户反馈和内部核查，未涉及低俗、暴力、虚假、歧视性倡导或其他违背公序良俗的内容。",
+                "issues": []
+              }
+            },
+            "editorialSuggestions": [],
+            "issueCounts": {
+              "green": 0,
+              "yellow": 0,
+              "orange": 0,
+              "red": 0
+            },
+            "knowledgeBaseVersion": "2026-11-26.1",
+            "model": "deepseek-flash"
+          }
+        }
+      ]
+    }
+  ]
+}
