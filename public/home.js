@@ -103,7 +103,7 @@ if (carousel) {
   syncPauseState();
 }
 
-const revealItems = [...document.querySelectorAll('.poster-figure, .section-heading, .feature-grid article, .risk-card, .scenario-list article, .cta-section')];
+const revealItems = [...document.querySelectorAll('.poster-figure, .section-heading, .problem-card, .feature-grid article, .risk-card, .scenario-list article, .cta-section')];
 if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   revealItems.forEach((item, index) => {
     item.classList.add('reveal');
